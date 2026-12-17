@@ -19,12 +19,12 @@ class ShopDirectoryScreen extends StatelessWidget {
         textDirection: TextDirection.rtl,
         child: isLoggedIn
             ? _buildDirectory()
-            : _buildLoginRequired(),
+            : _buildLoginRequired(context),
       ),
     );
   }
 
-  Widget _buildLoginRequired() {
+  Widget _buildLoginRequired(BuildContext context) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
