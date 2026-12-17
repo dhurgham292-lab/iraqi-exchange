@@ -7,6 +7,7 @@ import 'screens/market_screen.dart';
 import 'screens/gold_screen.dart';
 import 'screens/shop_directory_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/about_screen.dart';
 
 void main() {
   runApp(const IraqiExchangeApp());
@@ -62,24 +63,6 @@ class _MainNavigationState extends State<MainNavigation> {
     GoldScreen(),
   ];
 
-  void _openShopDirectory() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const ShopDirectoryScreen(),
-      ),
-    );
-  }
-
-  void _openLogin() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => const LoginScreen(),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -97,7 +80,8 @@ class _MainNavigationState extends State<MainNavigation> {
             });
           },
           backgroundColor: Colors.white,
-          indicatorColor: IraqiExchangeApp.green.withValues(alpha: 0.15),
+          indicatorColor:
+              IraqiExchangeApp.green.withValues(alpha: 0.15),
           destinations: const [
             NavigationDestination(
               icon: Icon(Icons.home_outlined),
@@ -229,6 +213,13 @@ class HomeScreen extends StatelessWidget {
             'الدخول إلى دليل المحلات المسجلة',
             const ShopDirectoryScreen(),
           ),
+          _sectionCard(
+            context,
+            Icons.info_outline,
+            'حول التطبيق',
+            'معلومات عن التطبيق ومؤسسه ومطوره',
+            const AboutScreen(),
+          ),
         ],
       ),
     );
@@ -261,7 +252,10 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
         subtitle: Text(subtitle),
-        trailing: const Icon(Icons.arrow_back_ios_new, size: 16),
+        trailing: const Icon(
+          Icons.arrow_back_ios_new,
+          size: 16,
+        ),
         onTap: () {
           Navigator.push(
             context,
