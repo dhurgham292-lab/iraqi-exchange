@@ -19,7 +19,8 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-
+      - name: Generate Android platform files
+        run: flutter create --platforms=android --project-name=iraqi_exchange .
       - name: Install dependencies
         run: flutter pub get
 
