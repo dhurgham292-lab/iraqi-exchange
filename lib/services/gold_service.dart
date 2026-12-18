@@ -4,9 +4,9 @@ import 'package:http/http.dart' as http;
 
 class GoldService {
   static const String apiUrl =
-      'https://api.metals.live/v1/spot';
+      'https://iraqi-exchange-api.dhurgham2014.workers.dev/gold';
 
-  Future<Map<String, double>> fetchGoldPrices() async {
+  Future<Map<String, dynamic>> fetchGoldPrices() async {
     final response = await http
         .get(Uri.parse(apiUrl))
         .timeout(const Duration(seconds: 20));
@@ -17,28 +17,25 @@ class GoldService {
 
     final data = jsonDecode(response.body);
 
-    if (data is! List) {
+    if (data is! Map || data['series'] is! List) {
       throw Exception('بيانات الذهب غير صالحة');
     }
 
-    double? goldPrice;
+    final prices = <String, dynamic>{};
 
-    for (final item in data) {
-      if (item is Map && item['gold'] is num) {
-        goldPrice = (item['gold'] as num).toDouble();
-        break;
+    for (final item in data['series']) {
+      if (item is Map &&
+          item['key'] is String &&
+          item['value'] is num) {
+        prices[item['key'] as String] =
+            (item['value'] as num).toDouble();
       }
     }
 
-    if (goldPrice == null) {
-      throw Exception('سعر الذهب غير متوفر حالياً');
+    if (prices.isEmpty) {
+      throw Exception('أسعار الذهب غير متوفرة');
     }
 
-    return {
-      'gold_usd_per_ounce': goldPrice,
-      'gold_usd_per_gram_24k': goldPrice / 31.1034768,
-      'gold_usd_per_gram_21k': goldPrice / 31.1034768 * 21 / 24,
-      'gold_usd_per_gram_18k': goldPrice / 31.1034768 * 18 / 24,
-    };
+    return prices;
   }
 }
