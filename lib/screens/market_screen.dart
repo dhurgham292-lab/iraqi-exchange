@@ -1,5 +1,6 @@
-import 'dart:ui' as ui;
+
 import 'dart:convert';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -35,6 +36,8 @@ class _MarketScreenState extends State<MarketScreen> {
   }
 
   Future<void> fetchMarket() async {
+    if (!mounted) return;
+
     setState(() {
       isLoading = true;
       errorMessage = null;
@@ -42,39 +45,42 @@ class _MarketScreenState extends State<MarketScreen> {
 
     try {
       final response = await http
-          .get(Uri.parse(apiUrl))
+          .get(
+            Uri.parse(apiUrl),
+            headers: {'Accept': 'application/json'},
+          )
           .timeout(const Duration(seconds: 20));
 
       if (response.statusCode != 200) {
-        throw Exception('تعذر تحميل بيانات السوق');
+        throw Exception('Market request failed');
       }
 
       final decoded = jsonDecode(response.body);
 
-      if (decoded is! Map ||
-          decoded['cities'] is! List) {
-        throw Exception('بيانات السوق غير صالحة');
+      if (decoded is! Map || decoded['cities'] is! List) {
+        throw Exception('Invalid market data');
       }
 
-      if (mounted) {
-        setState(() {
-          marketData = Map<String, dynamic>.from(decoded);
-          isLoading = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          errorMessage = 'تعذر الاتصال بمصدر أسعار السوق';
-          isLoading = false;
-        });
-      }
+      if (!mounted) return;
+
+      setState(() {
+        marketData = Map<String, dynamic>.from(decoded);
+        isLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() {
+        errorMessage =
+            'تعذر الاتصال بمصدر أسعار السوق. تحقق من الإنترنت وحاول مجدداً.';
+        isLoading = false;
+      });
     }
   }
 
   String formatPrice(dynamic value) {
     if (value is! num) return 'غير متوفر';
-    return NumberFormat('#,##0').format(value);
+    return NumberFormat('#,##0', 'en').format(value);
   }
 
   String formatDate(dynamic value) {
@@ -84,15 +90,27 @@ class _MarketScreenState extends State<MarketScreen> {
 
     try {
       final date = DateTime.parse(value).toLocal();
-      return DateFormat('yyyy/MM/dd - HH:mm').format(date);
+      return DateFormat('yyyy/MM/dd - HH:mm', 'en').format(date);
     } catch (_) {
       return 'وقت التحديث غير متوفر';
     }
   }
 
   Future<void> openSource() async {
-    final uri = Uri.parse(sourceUrl);
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    try {
+      await launchUrl(
+        Uri.parse(sourceUrl),
+        mode: LaunchMode.externalApplication,
+      );
+    } catch (_) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('تعذر فتح رابط المصدر'),
+        ),
+      );
+    }
   }
 
   @override
@@ -111,10 +129,11 @@ class _MarketScreenState extends State<MarketScreen> {
         ],
       ),
       body: Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: ui.TextDirection.rtl,
         child: RefreshIndicator(
           onRefresh: fetchMarket,
           child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
               Container(
@@ -136,7 +155,7 @@ class _MarketScreenState extends State<MarketScreen> {
                     ),
                     SizedBox(height: 10),
                     Text(
-                      'أسعار بيع الدولار مقابل الدينار العراقي',
+                      'متابعة أسعار بيع الدولار في المدن العراقية',
                       style: TextStyle(color: Colors.white70),
                     ),
                     SizedBox(height: 8),
@@ -150,7 +169,7 @@ class _MarketScreenState extends State<MarketScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
 
               if (isLoading)
                 const Padding(
@@ -171,8 +190,11 @@ class _MarketScreenState extends State<MarketScreen> {
                           size: 42,
                           color: Colors.redAccent,
                         ),
-                        const SizedBox(height: 10),
-                        Text(errorMessage!),
+                        const SizedBox(height: 12),
+                        Text(
+                          errorMessage!,
+                          textAlign: TextAlign.center,
+                        ),
                         const SizedBox(height: 12),
                         ElevatedButton.icon(
                           onPressed: fetchMarket,
@@ -195,17 +217,25 @@ class _MarketScreenState extends State<MarketScreen> {
                 ),
                 const SizedBox(height: 12),
 
+                if (cities.isEmpty)
+                  const Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(18),
+                      child: Text(
+                        'لا توجد أسعار متاحة حالياً.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+
                 ...cities.map((item) {
                   if (item is! Map) {
                     return const SizedBox.shrink();
                   }
 
-                  final city =
-                      Map<String, dynamic>.from(item);
-
+                  final city = Map<String, dynamic>.from(item);
                   final fresh = city['isFresh'] == true;
-                  final name =
-                      city['city']?.toString() ?? 'مدينة';
+                  final name = city['city']?.toString() ?? 'مدينة';
                   final price = city['price'];
                   final valueAt = city['valueAt'];
 
@@ -215,14 +245,12 @@ class _MarketScreenState extends State<MarketScreen> {
                     child: Padding(
                       padding: const EdgeInsets.all(15),
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
                               const CircleAvatar(
-                                backgroundColor:
-                                    Color(0xFFE8F3ED),
+                                backgroundColor: Color(0xFFE8F3ED),
                                 child: Icon(
                                   Icons.location_city,
                                   color: green,
@@ -242,23 +270,20 @@ class _MarketScreenState extends State<MarketScreen> {
                                 fresh
                                     ? Icons.check_circle
                                     : Icons.warning_amber,
-                                color: fresh
-                                    ? green
-                                    : Colors.orange,
+                                color: fresh ? green : Colors.orange,
                               ),
                             ],
                           ),
                           const SizedBox(height: 14),
                           const Text(
-                            'سعر البيع',
+                            'سعر البيع لكل 100 دولار',
                             style: TextStyle(
                               color: Colors.black54,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Row(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.end,
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
                                 formatPrice(price),
@@ -272,7 +297,7 @@ class _MarketScreenState extends State<MarketScreen> {
                               const Padding(
                                 padding: EdgeInsets.only(bottom: 4),
                                 child: Text(
-                                  'دينار',
+                                  'د.ع',
                                   style: TextStyle(
                                     color: Colors.black54,
                                   ),
@@ -307,12 +332,11 @@ class _MarketScreenState extends State<MarketScreen> {
                               padding: const EdgeInsets.all(9),
                               decoration: BoxDecoration(
                                 color: const Color(0xFFFFF3DF),
-                                borderRadius:
-                                    BorderRadius.circular(8),
+                                borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
                                 city['warning']?.toString() ??
-                                    'تنبيه: السعر قديم',
+                                    'السعر قديم أو وقت تحديثه غير متوفر',
                                 style: const TextStyle(
                                   color: Color(0xFF9A5B00),
                                   fontSize: 12,
@@ -331,15 +355,11 @@ class _MarketScreenState extends State<MarketScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(15),
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Row(
                           children: [
-                            Icon(
-                              Icons.info_outline,
-                              color: gold,
-                            ),
+                            Icon(Icons.info_outline, color: gold),
                             SizedBox(width: 8),
                             Text(
                               'مصدر الأسعار',
@@ -372,7 +392,7 @@ class _MarketScreenState extends State<MarketScreen> {
                         ),
                         const SizedBox(height: 8),
                         const Text(
-                          'الأسعار إرشادية، وقد تختلف عن أسعار الصيرفات الفعلية. الأسعار القديمة موضحة بتنبيه.',
+                          'الأسعار إرشادية وقد تختلف عن أسعار الصيرفات الفعلية. الأسعار القديمة موضحة بتنبيه.',
                           style: TextStyle(fontSize: 12),
                         ),
                       ],
