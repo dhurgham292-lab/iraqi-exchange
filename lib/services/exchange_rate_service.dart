@@ -23,13 +23,25 @@ class ExchangeRateService {
     if (globalData is! Map ||
         globalData['currencies'] is! List ||
         dollarData is! Map ||
-        dollarData['rate'] is! num) {
+        dollarData['rate'] is! num ||
+        dollarData['providers'] is! List ||
+        (dollarData['providers'] as List).isEmpty) {
       throw Exception('بيانات الأسعار غير صالحة');
+    }
+
+    final provider = dollarData['providers'][0];
+
+    if (provider is! Map ||
+        provider['bid'] is! num ||
+        provider['ask'] is! num) {
+      throw Exception('بيانات شراء وبيع الدولار غير صالحة');
     }
 
     final rates = <String, dynamic>{
       'IQD': 1.0,
       'USD': (dollarData['rate'] as num).toDouble(),
+      'USD_BUY': (provider['bid'] as num).toDouble(),
+      'USD_SELL': (provider['ask'] as num).toDouble(),
     };
 
     for (final item in globalData['currencies']) {
