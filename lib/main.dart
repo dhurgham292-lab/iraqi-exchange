@@ -5,6 +5,7 @@ import 'screens/currency_screen.dart';
 import 'screens/converter_screen.dart';
 import 'screens/market_screen.dart';
 import 'screens/gold_screen.dart';
+import 'screens/gold_calculator_screen.dart';
 import 'screens/shop_directory_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/about_screen.dart';
@@ -61,6 +62,7 @@ class _MainNavigationState extends State<MainNavigation> {
     ConverterScreen(),
     MarketScreen(),
     GoldScreen(),
+    GoldCalculatorScreen(),
   ];
 
   @override
@@ -103,6 +105,10 @@ class _MainNavigationState extends State<MainNavigation> {
             NavigationDestination(
               icon: Icon(Icons.workspace_premium_outlined),
               label: 'الذهب',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.calculate),
+              label: 'حاسبة الذهب',
             ),
           ],
         ),
@@ -205,6 +211,13 @@ class HomeScreen extends StatelessWidget {
             'أسعار الذهب',
             'متابعة أسعار الذهب العالمية',
             const GoldScreen(),
+          ),
+          _sectionCard(
+            context,
+            Icons.calculate,
+            'حاسبة الذهب',
+            'احسب قيمة الذهب حسب السعر والوزن وأجرة الصياغة',
+            const GoldCalculatorScreen(),
           ),
           _sectionCard(
             context,
