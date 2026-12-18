@@ -12,7 +12,7 @@ class GoldScreen extends StatefulWidget {
 class _GoldScreenState extends State<GoldScreen> {
   final GoldService _service = GoldService();
 
-  Map<String, double> _prices = {};
+  Map<String, dynamic> _prices = {};
   bool _loading = true;
   String? _error;
 
@@ -47,16 +47,12 @@ class _GoldScreenState extends State<GoldScreen> {
     }
   }
 
-  Widget _priceCard({
-    required String title,
-    required String keyName,
-    required String description,
-  }) {
+  Widget _priceCard(String title, String keyName, String description) {
     final price = _prices[keyName];
 
     return Card(
       color: Colors.white,
-      margin: const EdgeInsets.only(bottom: 14),
+      margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         contentPadding: const EdgeInsets.all(14),
         leading: const CircleAvatar(
@@ -75,13 +71,13 @@ class _GoldScreenState extends State<GoldScreen> {
         ),
         subtitle: Text(description),
         trailing: Text(
-          price == null
-              ? 'غير متوفر'
-              : '\$${price.toStringAsFixed(2)}',
+          price is num
+              ? '${price.toStringAsFixed(0)} د.ع'
+              : 'غير متوفر',
           style: const TextStyle(
             fontWeight: FontWeight.bold,
             color: Color(0xFF16865B),
-            fontSize: 15,
+            fontSize: 14,
           ),
         ),
       ),
@@ -92,7 +88,7 @@ class _GoldScreenState extends State<GoldScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('أسعار الذهب'),
+        title: const Text('أسعار الذهب في العراق'),
         actions: [
           IconButton(
             onPressed: _loading ? null : _loadPrices,
@@ -103,19 +99,13 @@ class _GoldScreenState extends State<GoldScreen> {
       body: Directionality(
         textDirection: TextDirection.rtl,
         child: _loading
-            ? const Center(
-                child: CircularProgressIndicator(),
-              )
+            ? const Center(child: CircularProgressIndicator())
             : _error != null
                 ? Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
-                          Icons.cloud_off,
-                          size: 48,
-                          color: Colors.grey,
-                        ),
+                        const Icon(Icons.cloud_off, size: 48),
                         const SizedBox(height: 12),
                         Text(_error!),
                         const SizedBox(height: 12),
@@ -138,11 +128,10 @@ class _GoldScreenState extends State<GoldScreen> {
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: const Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'أسعار الذهب العالمية',
+                                'أسعار الذهب بالدينار العراقي',
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 20,
@@ -151,33 +140,36 @@ class _GoldScreenState extends State<GoldScreen> {
                               ),
                               SizedBox(height: 8),
                               Text(
-                                'السعر بالدولار الأمريكي لكل غرام',
-                                style: TextStyle(
-                                  color: Colors.white70,
-                                ),
+                                'أسعار الغرام والمثقال حسب بيانات السوق المتاحة',
+                                style: TextStyle(color: Colors.white70),
                               ),
                             ],
                           ),
                         ),
                         const SizedBox(height: 20),
                         _priceCard(
-                          title: 'ذهب عيار 24',
-                          keyName: 'gold_usd_per_gram_24k',
-                          description: 'غرام واحد - نقاء 999',
+                          'ذهب عيار 24',
+                          'xau_iqd_g24',
+                          'سعر الغرام الواحد',
                         ),
                         _priceCard(
-                          title: 'ذهب عيار 21',
-                          keyName: 'gold_usd_per_gram_21k',
-                          description: 'غرام واحد - نقاء 875',
+                          'ذهب عيار 21',
+                          'xau_iqd_g21',
+                          'سعر الغرام الواحد',
                         ),
                         _priceCard(
-                          title: 'ذهب عيار 18',
-                          keyName: 'gold_usd_per_gram_18k',
-                          description: 'غرام واحد - نقاء 750',
+                          'مثقال ذهب عيار 24',
+                          'xau_iqd_mithqal24',
+                          'المثقال = 5 غرامات',
+                        ),
+                        _priceCard(
+                          'مثقال ذهب عيار 21',
+                          'xau_iqd_mithqal21',
+                          'المثقال = 5 غرامات',
                         ),
                         const SizedBox(height: 12),
                         const Text(
-                          'الأسعار المعروضة تقديرية عالمية، ولا تمثل سعر البيع أو الشراء لدى محلات الذهب العراقية.',
+                          'الأسعار استرشادية للسوق العراقي، ولا تمثل تسعيرة مؤكدة لدى محلات الذهب. قد تختلف أسعار البيع والشراء والمصنعية من محل إلى آخر.',
                           style: TextStyle(
                             color: Colors.grey,
                             fontSize: 12,
