@@ -122,6 +122,51 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final services = [
+      _ServiceItem(
+        icon: Icons.currency_exchange,
+        title: 'أسعار العملات',
+        subtitle: 'العملات العالمية',
+        page: const CurrencyScreen(),
+      ),
+      _ServiceItem(
+        icon: Icons.calculate_outlined,
+        title: 'محول العملات',
+        subtitle: 'التحويل بين العملات',
+        page: const ConverterScreen(),
+      ),
+      _ServiceItem(
+        icon: Icons.show_chart,
+        title: 'السوق المحلي',
+        subtitle: 'أسعار السوق العراقي',
+        page: const MarketScreen(),
+      ),
+      _ServiceItem(
+        icon: Icons.workspace_premium_outlined,
+        title: 'أسعار الذهب',
+        subtitle: 'متابعة أسعار الذهب',
+        page: const GoldScreen(),
+      ),
+      _ServiceItem(
+        icon: Icons.calculate,
+        title: 'حاسبة الذهب',
+        subtitle: 'حساب قيمة الذهب',
+        page: const GoldCalculatorScreen(),
+      ),
+      _ServiceItem(
+        icon: Icons.storefront_outlined,
+        title: 'دليل الصيرفات والصاغة',
+        subtitle: 'دليل المحلات المسجلة',
+        page: const ShopDirectoryScreen(),
+      ),
+      _ServiceItem(
+        icon: Icons.info_outline,
+        title: 'حول التطبيق',
+        subtitle: 'معلومات التطبيق',
+        page: const AboutScreen(),
+      ),
+    ];
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -143,139 +188,149 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              color: IraqiExchangeApp.darkGreen,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final screenWidth = constraints.maxWidth;
+          final columns = screenWidth >= 600 ? 3 : 2;
+
+          return SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
+                const Text(
                   'أهلاً بك في البورصة العراقية',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 21,
+                    color: IraqiExchangeApp.darkGreen,
+                    fontSize: 17,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                SizedBox(height: 10),
-                Text(
-                  'تابع العملات والأسواق والذهب من مكان واحد',
+                const SizedBox(height: 5),
+                const Text(
+                  'كل الأسواق والخدمات في مكان واحد',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 14,
+                    color: Colors.black54,
+                    fontSize: 12,
                   ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'خدمات التطبيق',
+                  style: TextStyle(
+                    color: IraqiExchangeApp.darkGreen,
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 9),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: services.length,
+                  gridDelegate:
+                      SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                    childAspectRatio: columns == 2 ? 1.48 : 1.35,
+                  ),
+                  itemBuilder: (context, index) {
+                    final service = services[index];
+
+                    return _serviceCard(context, service);
+                  },
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 24),
-          const Text(
-            'خدمات التطبيق',
-            style: TextStyle(
-              color: IraqiExchangeApp.darkGreen,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 12),
-          _sectionCard(
-            context,
-            Icons.currency_exchange,
-            'أسعار العملات',
-            'متابعة أسعار العملات العالمية',
-            const CurrencyScreen(),
-          ),
-          _sectionCard(
-            context,
-            Icons.calculate_outlined,
-            'محول العملات',
-            'التحويل بين العملات المدعومة',
-            const ConverterScreen(),
-          ),
-          _sectionCard(
-            context,
-            Icons.show_chart,
-            'السوق المحلي',
-            'متابعة أسعار السوق العراقي',
-            const MarketScreen(),
-          ),
-          _sectionCard(
-            context,
-            Icons.workspace_premium_outlined,
-            'أسعار الذهب',
-            'متابعة أسعار الذهب العالمية',
-            const GoldScreen(),
-          ),
-          _sectionCard(
-            context,
-            Icons.calculate,
-            'حاسبة الذهب',
-            'احسب قيمة الذهب حسب السعر والوزن وأجرة الصياغة',
-            const GoldCalculatorScreen(),
-          ),
-          _sectionCard(
-            context,
-            Icons.storefront_outlined,
-            'دليل الصيرفات والصاغة',
-            'الدخول إلى دليل المحلات المسجلة',
-            const ShopDirectoryScreen(),
-          ),
-          _sectionCard(
-            context,
-            Icons.info_outline,
-            'حول التطبيق',
-            'معلومات عن التطبيق ومؤسسه ومطوره',
-            const AboutScreen(),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _sectionCard(
-    BuildContext context,
-    IconData icon,
-    String title,
-    String subtitle,
-    Widget page,
-  ) {
-    return Card(
-      color: Colors.white,
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(14),
-        leading: CircleAvatar(
-          backgroundColor:
-              IraqiExchangeApp.green.withValues(alpha: 0.12),
-          child: Icon(
-            icon,
-            color: IraqiExchangeApp.green,
-          ),
-        ),
-        title: Text(
-          title,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        subtitle: Text(subtitle),
-        trailing: const Icon(
-          Icons.arrow_back_ios_new,
-          size: 16,
-        ),
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => page),
           );
         },
       ),
     );
   }
+
+  Widget _serviceCard(
+    BuildContext context,
+    _ServiceItem service,
+  ) {
+    return Card(
+      color: Colors.white,
+      elevation: 1,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => service.page,
+            ),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 6,
+            vertical: 9,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircleAvatar(
+                radius: 22,
+                backgroundColor:
+                    IraqiExchangeApp.green.withValues(alpha: 0.12),
+                child: Icon(
+                  service.icon,
+                  color: IraqiExchangeApp.green,
+                  size: 23,
+                ),
+              ),
+              const SizedBox(height: 7),
+              Text(
+                service.title,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: IraqiExchangeApp.darkGreen,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                service.subtitle,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.black54,
+                  fontSize: 10,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ServiceItem {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Widget page;
+
+  const _ServiceItem({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.page,
+  });
 }
