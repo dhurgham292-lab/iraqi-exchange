@@ -62,6 +62,7 @@ class _GoldCalculatorScreenState
     required TextEditingController controller,
     required String label,
     required String hint,
+    required String suffix,
   }) {
     return TextField(
       controller: controller,
@@ -78,7 +79,7 @@ class _GoldCalculatorScreenState
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        suffixText: 'د.ع',
+        suffixText: suffix,
         filled: true,
         fillColor: Colors.white,
         border: OutlineInputBorder(
@@ -154,18 +155,21 @@ class _GoldCalculatorScreenState
               controller: _priceController,
               label: 'سعر غرام عيار $_karat',
               hint: 'أدخل سعر الغرام الواحد',
+              suffix: 'د.ع',
             ),
             const SizedBox(height: 14),
             _numberField(
               controller: _workmanshipController,
               label: 'أجرة الصياغة لكل غرام (اختياري)',
               hint: 'اتركه فارغاً إذا لم توجد أجرة',
+              suffix: 'د.ع',
             ),
             const SizedBox(height: 14),
             _numberField(
               controller: _weightController,
               label: 'وزن الذهب بالغرام',
               hint: 'أدخل الوزن',
+              suffix: 'غرام',
             ),
             const SizedBox(height: 20),
             SizedBox(
