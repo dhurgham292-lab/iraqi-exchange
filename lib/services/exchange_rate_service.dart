@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 
 class ExchangeRateService {
   static const String baseUrl =
-      'https://iraqi-exchange-api.dhurgham2014.workers.dev';
+      'https://iraqi-exchange-api-test.dhurgham2014.workers.dev';
 
   Future<Map<String, dynamic>> fetchRates() async {
     final responses = await Future.wait([
