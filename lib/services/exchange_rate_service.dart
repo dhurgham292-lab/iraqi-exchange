@@ -4,33 +4,48 @@ import 'package:http/http.dart' as http;
 
 class ExchangeRateService {
   static const String baseUrl =
-      'https://open.er-api.com/v6/latest/USD';
+      'https://iraqi-exchange-api.dhurgham2014.workers.dev';
 
   Future<Map<String, dynamic>> fetchRates() async {
-    final uri = Uri.parse(baseUrl);
+    final responses = await Future.wait([
+      http.get(Uri.parse('$baseUrl/rates')),
+      http.get(Uri.parse('$baseUrl/rate/USD/IQD')),
+    ]).timeout(const Duration(seconds: 20));
 
-    final response = await http
-        .get(uri)
-        .timeout(const Duration(seconds: 20));
-
-    if (response.statusCode != 200) {
-      throw Exception('تعذر الاتصال بمصدر أسعار العملات');
+    if (responses[0].statusCode != 200 ||
+        responses[1].statusCode != 200) {
+      throw Exception('تعذر تحميل أسعار العملات');
     }
 
-    final data = jsonDecode(response.body);
+    final globalData = jsonDecode(responses[0].body);
+    final dollarData = jsonDecode(responses[1].body);
 
-    if (data is! Map<String, dynamic> ||
-        data['result'] != 'success' ||
-        data['rates'] is! Map) {
-      throw Exception('بيانات أسعار العملات غير صالحة');
+    if (globalData is! Map ||
+        globalData['currencies'] is! List ||
+        dollarData is! Map ||
+        dollarData['rate'] is! num) {
+      throw Exception('بيانات الأسعار غير صالحة');
     }
 
-    return Map<String, dynamic>.from(data['rates']);
+    final rates = <String, dynamic>{
+      'IQD': 1.0,
+      'USD': (dollarData['rate'] as num).toDouble(),
+    };
+
+    for (final item in globalData['currencies']) {
+      if (item is Map &&
+          item['code'] is String &&
+          item['rate'] is num) {
+        rates[item['code'] as String] =
+            (item['rate'] as num).toDouble();
+      }
+    }
+
+    return rates;
   }
 
   Future<double> getCurrencyRate(String currency) async {
     final rates = await fetchRates();
-
     final value = rates[currency.toUpperCase()];
 
     if (value is! num) {
