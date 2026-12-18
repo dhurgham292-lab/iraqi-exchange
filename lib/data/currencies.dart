@@ -1,3 +1,4 @@
+
 class CurrencyInfo {
   final String code;
   final String name;
@@ -17,12 +18,6 @@ const List<CurrencyInfo> supportedCurrencies = [
   CurrencyInfo(code: 'SAR', name: 'الريال السعودي'),
   CurrencyInfo(code: 'AED', name: 'الدرهم الإماراتي'),
   CurrencyInfo(code: 'KWD', name: 'الدينار الكويتي'),
-  CurrencyInfo(code: 'JOD', name: 'الدينار الأردني'),
-  CurrencyInfo(code: 'EGP', name: 'الجنيه المصري'),
-  CurrencyInfo(code: 'CHF', name: 'الفرنك السويسري'),
-  CurrencyInfo(code: 'CAD', name: 'الدولار الكندي'),
-  CurrencyInfo(code: 'AUD', name: 'الدولار الأسترالي'),
   CurrencyInfo(code: 'JPY', name: 'الين الياباني'),
   CurrencyInfo(code: 'CNY', name: 'اليوان الصيني'),
-  CurrencyInfo(code: 'INR', name: 'الروبية الهندية'),
 ];
