@@ -23,6 +23,11 @@ jobs:
       - name: Generate Android platform files
         run: flutter create --platforms=android --project-name=iraqi_exchange .
 
+      - name: Enable Internet permission
+        run: |
+          sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET" />' android/app/src/main/AndroidManifest.xml
+
+
       - name: Set Arabic app name
         run: sed -i 's/android:label="[^"]*"/android:label="البورصة العراقية"/' android/app/src/main/AndroidManifest.xml
         
