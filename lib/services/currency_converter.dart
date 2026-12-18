@@ -13,8 +13,8 @@ class CurrencyConverter {
     final from = fromCurrency.toUpperCase();
     final to = toCurrency.toUpperCase();
 
-    final fromRate = from == 'USD' ? 1.0 : rates[from];
-    final toRate = to == 'USD' ? 1.0 : rates[to];
+    final fromRate = rates[from];
+    final toRate = rates[to];
 
     if (fromRate is! num || toRate is! num) {
       throw Exception('سعر إحدى العملتين غير متوفر');
@@ -24,6 +24,6 @@ class CurrencyConverter {
       throw Exception('سعر العملة غير صالح');
     }
 
-    return amount / fromRate * toRate;
+    return amount * fromRate / toRate;
   }
 }
