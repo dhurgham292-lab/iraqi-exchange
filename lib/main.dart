@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import 'screens/currency_screen.dart';
@@ -375,9 +376,10 @@ class _WelcomeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(
-        horizontal: 15,
-        vertical: 17,
+        horizontal: 18,
+        vertical: 22,
       ),
       decoration: BoxDecoration(
         color: IraqiExchangeApp.darkGreen,
@@ -387,121 +389,42 @@ class _WelcomeCard extends StatelessWidget {
           width: 1.5,
         ),
       ),
-      child: Row(
+      child: const Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'أهلاً بك في البورصة العراقية',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                SizedBox(height: 9),
-                Text(
-                  'أسعارك وأسواقك العراقية في مكان واحد',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    height: 1.6,
-                  ),
-                ),
-                SizedBox(height: 8),
-                Text(
-                  'نغطي أسواق جميع محافظات العراق',
-                  style: TextStyle(
-                    color: IraqiExchangeApp.gold,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+          Text(
+            'أهلاً بك في البورصة العراقية',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(width: 8),
-          const SizedBox(
-            width: 82,
-            height: 112,
-            child: CustomPaint(
-              painter: _IraqFlagMapPainter(),
+          SizedBox(height: 12),
+          Text(
+            'أسعارك وأسواقك العراقية في مكان واحد',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white70,
+              fontSize: 13,
+              height: 1.6,
+            ),
+          ),
+          SizedBox(height: 10),
+          Text(
+            'نغطي أسواق جميع محافظات العراق',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: IraqiExchangeApp.gold,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
       ),
     );
   }
-}
-
-class _IraqFlagMapPainter extends CustomPainter {
-  const _IraqFlagMapPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..moveTo(size.width * .19, size.height * .08)
-      ..lineTo(size.width * .38, size.height * .04)
-      ..lineTo(size.width * .48, size.height * .12)
-      ..lineTo(size.width * .70, size.height * .10)
-      ..lineTo(size.width * .83, size.height * .22)
-      ..lineTo(size.width * .78, size.height * .35)
-      ..lineTo(size.width * .91, size.height * .48)
-      ..lineTo(size.width * .78, size.height * .62)
-      ..lineTo(size.width * .73, size.height * .78)
-      ..lineTo(size.width * .59, size.height * .94)
-      ..lineTo(size.width * .48, size.height * .84)
-      ..lineTo(size.width * .39, size.height * .68)
-      ..lineTo(size.width * .26, size.height * .59)
-      ..lineTo(size.width * .16, size.height * .42)
-      ..lineTo(size.width * .08, size.height * .28)
-      ..close();
-
-    canvas.save();
-    canvas.clipPath(path);
-
-    final stripeHeight = size.height / 3;
-
-    canvas.drawRect(
-      Rect.fromLTWH(0, 0, size.width, stripeHeight),
-      Paint()..color = const Color(0xFFCE1126),
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(0, stripeHeight, size.width, stripeHeight),
-      Paint()..color = Colors.white,
-    );
-    canvas.drawRect(
-      Rect.fromLTWH(0, stripeHeight * 2, size.width, stripeHeight),
-      Paint()..color = Colors.black,
-    );
-
-    final greenPaint = Paint()
-      ..color = const Color(0xFF16865B)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-
-    final star = Path()
-      ..moveTo(size.width * .48, size.height * .38)
-      ..lineTo(size.width * .51, size.height * .45)
-      ..lineTo(size.width * .58, size.height * .45)
-      ..lineTo(size.width * .52, size.height * .50)
-      ..lineTo(size.width * .54, size.height * .57)
-      ..lineTo(size.width * .48, size.height * .53)
-      ..lineTo(size.width * .42, size.height * .57)
-      ..lineTo(size.width * .44, size.height * .50)
-      ..lineTo(size.width * .38, size.height * .45)
-      ..lineTo(size.width * .45, size.height * .45)
-      ..close();
-
-    canvas.drawPath(star, greenPaint);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _ServiceItem {
