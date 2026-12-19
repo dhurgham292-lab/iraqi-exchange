@@ -12,21 +12,18 @@ class NotificationsScreen extends StatefulWidget {
 
 class _NotificationsScreenState
     extends State<NotificationsScreen> {
-  final NotificationService _service = NotificationService();
-
   static const Color darkGreen = Color(0xFF123D30);
   static const Color green = Color(0xFF16865B);
   static const Color gold = Color(0xFFD6AD55);
 
-  List<dynamic> _notifications = [];
+  List<Map<String, dynamic>> _notifications = [];
   bool _loading = true;
   bool _markingAll = false;
   String? _error;
   String? _markingId;
 
   int get _unreadCount {
-    return _notifications.where((entry) {
-      final item = Map<String, dynamic>.from(entry as Map);
+    return _notifications.where((item) {
       return item['is_read'] != true &&
           item['read_at'] == null;
     }).length;
@@ -45,7 +42,8 @@ class _NotificationsScreenState
     });
 
     try {
-      final result = await _service.getNotifications(limit: 100);
+      final result =
+          await NotificationService.getNotifications(limit: 100);
 
       if (!mounted) return;
 
@@ -63,8 +61,8 @@ class _NotificationsScreenState
     }
   }
 
-  Future<void> _markAsRead(dynamic entry) async {
-    final item = Map<String, dynamic>.from(entry as Map);
+  Future<void> _markAsRead(
+      Map<String, dynamic> item) async {
     final id = item['id']?.toString();
 
     if (id == null || id.isEmpty) return;
@@ -76,23 +74,20 @@ class _NotificationsScreenState
     setState(() => _markingId = id);
 
     try {
-      await _service.markAsRead(id);
+      await NotificationService.markAsRead(id);
 
       if (!mounted) return;
 
       setState(() {
-        final index = _notifications.indexWhere((notification) {
-          final current =
-              Map<String, dynamic>.from(notification as Map);
-          return current['id']?.toString() == id;
-        });
+        final index = _notifications.indexWhere(
+          (notification) =>
+              notification['id']?.toString() == id,
+        );
 
         if (index != -1) {
-          final current = Map<String, dynamic>.from(
-            _notifications[index] as Map,
-          );
-          current['is_read'] = true;
-          _notifications[index] = current;
+          _notifications[index]['is_read'] = true;
+          _notifications[index]['read_at'] =
+              DateTime.now().toIso8601String();
         }
 
         _markingId = null;
@@ -110,18 +105,16 @@ class _NotificationsScreenState
     setState(() => _markingAll = true);
 
     try {
-      await _service.markAllAsRead();
+      await NotificationService.markAllAsRead();
 
       if (!mounted) return;
 
       setState(() {
-        _notifications = _notifications.map((entry) {
-          final item = Map<String, dynamic>.from(entry as Map);
+        for (final item in _notifications) {
           item['is_read'] = true;
-          item['read_at'] ??= DateTime.now().toIso8601String();
-          return item;
-        }).toList();
-
+          item['read_at'] ??=
+              DateTime.now().toIso8601String();
+        }
         _markingAll = false;
       });
 
@@ -172,21 +165,17 @@ class _NotificationsScreenState
     }
   }
 
-  Widget _notificationCard(dynamic entry) {
-    final item = Map<String, dynamic>.from(entry as Map);
-
+  Widget _notificationCard(Map<String, dynamic> item) {
     final id = item['id']?.toString();
-    final title =
-        item['title']?.toString() ?? 'إشعار جديد';
-    final message =
-        item['message']?.toString() ?? '';
+    final title = item['title']?.toString() ?? 'إشعار جديد';
+    final message = item['message']?.toString() ?? '';
     final type = item['type']?.toString() ?? '';
     final date = _formatDate(
       item['created_at'] ?? item['createdAt'],
     );
 
-    final isRead = item['is_read'] == true ||
-        item['read_at'] != null;
+    final isRead =
+        item['is_read'] == true || item['read_at'] != null;
 
     final isMarking = id != null && _markingId == id;
 
@@ -200,7 +189,7 @@ class _NotificationsScreenState
         borderRadius: BorderRadius.circular(14),
         onTap: isRead || isMarking
             ? null
-            : () => _markAsRead(entry),
+            : () => _markAsRead(item),
         child: Padding(
           padding: const EdgeInsets.all(14),
           child: Row(
