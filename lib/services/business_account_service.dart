@@ -4,56 +4,17 @@ import 'package:http/http.dart' as http;
 
 import 'session_service.dart';
 
-class BusinessPriceService {
+class BusinessAccountService {
   static const String baseUrl =
       'https://iraqi-exchange-api-test.dhurgham2014.workers.dev';
 
-  static Future<List<Map<String, dynamic>>> getMyPrices(
-    String businessId,
-  ) async {
-    final token = await SessionService.getToken();
-
-    if (token == null || token.isEmpty) {
-      throw Exception('يرجى تسجيل الدخول أولاً');
-    }
-
-    final response = await http.get(
-      Uri.parse('$baseUrl/businesses/$businessId/prices'),
-      headers: {
-        'Accept': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-    );
-
-    if (response.statusCode == 401) {
-      throw Exception('انتهت جلسة الدخول');
-    }
-
-    if (response.statusCode != 200) {
-      throw Exception('تعذر تحميل أسعار المنشأة');
-    }
-
-    final decoded = jsonDecode(response.body);
-    final data = decoded is List
-        ? decoded
-        : decoded is Map
-            ? decoded['prices'] ?? decoded['data'] ?? []
-            : [];
-
-    if (data is! List) return [];
-
-    return data
-        .whereType<Map>()
-        .map((item) => Map<String, dynamic>.from(item))
-        .toList();
-  }
-
-  static Future<Map<String, dynamic>> updatePrice({
-    required String businessId,
-    required String itemType,
-    required String itemName,
-    required num price,
-    String? currency,
+  static Future<Map<String, dynamic>> submitApplication({
+    required String businessName,
+    required String businessType,
+    required String governorate,
+    required String address,
+    required String phone,
+    String? whatsapp,
   }) async {
     final token = await SessionService.getToken();
 
@@ -61,23 +22,32 @@ class BusinessPriceService {
       throw Exception('يرجى تسجيل الدخول أولاً');
     }
 
-    if (price <= 0) {
-      throw Exception('يجب إدخال سعر صحيح أكبر من صفر');
+    if (businessName.trim().isEmpty ||
+        governorate.trim().isEmpty ||
+        address.trim().isEmpty ||
+        phone.trim().isEmpty) {
+      throw Exception('يرجى إكمال جميع الحقول المطلوبة');
+    }
+
+    if (businessType != 'exchange' && businessType != 'gold') {
+      throw Exception('نوع المنشأة غير صحيح');
     }
 
     final response = await http.post(
-      Uri.parse('$baseUrl/businesses/$businessId/prices'),
+      Uri.parse('$baseUrl/businesses/apply'),
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'Authorization': 'Bearer $token',
       },
       body: jsonEncode({
-        'item_type': itemType,
-        'item_name': itemName.trim(),
-        'price': price,
-        if (currency != null && currency.isNotEmpty)
-          'currency': currency,
+        'business_name': businessName.trim(),
+        'business_type': businessType,
+        'governorate': governorate,
+        'address': address.trim(),
+        'phone': phone.trim(),
+        if (whatsapp != null && whatsapp.trim().isNotEmpty)
+          'whatsapp': whatsapp.trim(),
       }),
     );
 
@@ -88,10 +58,11 @@ class BusinessPriceService {
         throw Exception(
           decoded['message'] ??
               decoded['error'] ??
-              'تعذر تحديث السعر',
+              'تعذر إرسال طلب المنشأة',
         );
       }
-      throw Exception('تعذر تحديث السعر');
+
+      throw Exception('تعذر إرسال طلب المنشأة');
     }
 
     if (decoded is Map) {
@@ -99,5 +70,42 @@ class BusinessPriceService {
     }
 
     return {'success': true};
+  }
+
+  static Future<List<Map<String, dynamic>>> myApplications() async {
+    final token = await SessionService.getToken();
+
+    if (token == null || token.isEmpty) {
+      throw Exception('يرجى تسجيل الدخول أولاً');
+    }
+
+    final response = await http.get(
+      Uri.parse('$baseUrl/businesses/my'),
+      headers: {
+        'Accept': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل طلبات المنشآت');
+    }
+
+    final decoded = jsonDecode(response.body);
+
+    final items = decoded is List
+        ? decoded
+        : decoded is Map
+            ? decoded['businesses'] ?? decoded['data'] ?? []
+            : [];
+
+    if (items is! List) {
+      return [];
+    }
+
+    return items
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
   }
 }
