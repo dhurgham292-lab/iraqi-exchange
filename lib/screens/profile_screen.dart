@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import '../services/session_manager.dart';
 import 'login_screen.dart';
@@ -85,13 +86,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         foregroundColor: Colors.white,
       ),
       body: FutureBuilder<String?>(
-        future: SessionManager.userName,
+        future: SessionManager.userName(),
         builder: (context, nameSnapshot) {
           return FutureBuilder<String?>(
-            future: SessionManager.userPhone,
+            future: SessionManager.userPhone(),
             builder: (context, phoneSnapshot) {
               return FutureBuilder<String?>(
-                future: SessionManager.userRole,
+                future: SessionManager.userRole(),
                 builder: (context, roleSnapshot) {
                   final name = nameSnapshot.data ?? 'مستخدم';
                   final phone = phoneSnapshot.data ?? 'غير متوفر';
