@@ -1,126 +1,122 @@
 
 import 'dart:convert';
-import 'dart:io';
-
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
 import 'session_service.dart';
 
 class BusinessDocumentService {
-  static const String baseUrl =
+  static const String _baseUrl =
       'https://iraqi-exchange-api-test.dhurgham2014.workers.dev';
 
-  static Future<Map<String, dynamic>> uploadDocument({
-    required String businessId,
-    required File document,
-    required String documentType,
-  }) async {
-    final token = await _getToken();
-
-    if (!await document.exists()) {
-      throw Exception('الملف المحدد غير موجود');
-    }
-
-    final extension = document.path.split('.').last.toLowerCase();
-
-    const allowed = ['jpg', 'jpeg', 'png', 'pdf'];
-
-    if (!allowed.contains(extension)) {
-      throw Exception('صيغة الملف غير مدعومة');
-    }
-
-    final length = await document.length();
-
-    if (length > 10 * 1024 * 1024) {
-      throw Exception('حجم الملف يجب ألا يتجاوز 10 ميغابايت');
-    }
-
-    final mediaType = extension == 'pdf'
-        ? MediaType('application', 'pdf')
-        : MediaType('image', extension == 'jpg' ? 'jpeg' : extension);
-
-    final request = http.MultipartRequest(
-      'POST',
-      Uri.parse('$baseUrl/businesses/$businessId/documents'),
-    );
-
-    request.headers['Authorization'] = 'Bearer $token';
-    request.fields['document_type'] = documentType;
-
-    request.files.add(
-      await http.MultipartFile.fromPath(
-        'document',
-        document.path,
-        contentType: mediaType,
-      ),
-    );
-
-    final streamed = await request.send();
-    final response = await http.Response.fromStream(streamed);
-
-    return _decode(response, 'تعذر رفع الوثيقة');
-  }
-
-  static Future<List<Map<String, dynamic>>> getMyDocuments(
-    String businessId,
-  ) async {
-    final token = await _getToken();
-
-    final response = await http.get(
-      Uri.parse('$baseUrl/businesses/$businessId/documents'),
-      headers: {
-        'Accept': 'application/json',
-        'Authorization': 'Bearer $token',
-      },
-    );
-
-    final data = _decode(response, 'تعذر تحميل الوثائق');
-
-    final documents = data['documents'] ?? data['data'] ?? [];
-
-    if (documents is! List) return [];
-
-    return documents
-        .whereType<Map>()
-        .map((item) => Map<String, dynamic>.from(item))
-        .toList();
-  }
-
-  static Future<String> _getToken() async {
+  Future<Map<String, String>> _headers() async {
     final token = await SessionService.getToken();
 
     if (token == null || token.isEmpty) {
       throw Exception('يرجى تسجيل الدخول أولاً');
     }
 
-    return token;
+    return {
+      'Authorization': 'Bearer $token',
+      'Accept': 'application/json',
+    };
   }
 
-  static Map<String, dynamic> _decode(
-    http.Response response,
-    String errorMessage,
-  ) {
-    Map<String, dynamic> data = {};
+  /// رفع وثيقة للمنشأة
+  Future<void> uploadDocument({
+    required String businessId,
+    required String documentType,
+    required String fileName,
+    required List<int> fileBytes,
+  }) async {
+    if (fileBytes.isEmpty) {
+      throw Exception('الملف المحدد فارغ');
+    }
 
+    if (fileBytes.length > 10 * 1024 * 1024) {
+      throw Exception('حجم الملف يتجاوز 10 ميغابايت');
+    }
+
+    final uri = Uri.parse(
+      '$_baseUrl/businesses/$businessId/documents',
+    );
+
+    final request = http.MultipartRequest('POST', uri);
+    request.headers.addAll(await _headers());
+
+    request.fields['document_type'] = documentType;
+
+    final extension = fileName.split('.').last.toLowerCase();
+
+    final mimeType = switch (extension) {
+      'jpg' || 'jpeg' => MediaType('image', 'jpeg'),
+      'png' => MediaType('image', 'png'),
+      'pdf' => MediaType('application', 'pdf'),
+      _ => throw Exception('نوع الملف غير مدعوم'),
+    };
+
+    request.files.add(
+      http.MultipartFile.fromBytes(
+        'document',
+        fileBytes,
+        filename: fileName,
+        contentType: mimeType,
+      ),
+    );
+
+    final streamedResponse = await request.send();
+    final response = await http.Response.fromStream(streamedResponse);
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception(_errorMessage(response));
+    }
+  }
+
+  /// جلب وثائق المنشأة
+  Future<List<dynamic>> getMyDocuments(String businessId) async {
+    final uri = Uri.parse(
+      '$_baseUrl/businesses/$businessId/documents',
+    );
+
+    final response = await http.get(
+      uri,
+      headers: await _headers(),
+    );
+
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception(_errorMessage(response));
+    }
+
+    final decoded = jsonDecode(response.body);
+
+    if (decoded is List) {
+      return decoded;
+    }
+
+    if (decoded is Map<String, dynamic>) {
+      final documents = decoded['documents'] ?? decoded['data'];
+
+      if (documents is List) {
+        return documents;
+      }
+    }
+
+    return [];
+  }
+
+  String _errorMessage(http.Response response) {
     try {
       final decoded = jsonDecode(response.body);
 
-      if (decoded is Map) {
-        data = Map<String, dynamic>.from(decoded);
+      if (decoded is Map<String, dynamic>) {
+        return decoded['message']?.toString() ??
+            decoded['error']?.toString() ??
+            'حدث خطأ أثناء تنفيذ الطلب';
       }
     } catch (_) {
-      // استجابة غير JSON.
+      // استخدام رسالة عامة إذا لم تكن الاستجابة JSON.
     }
 
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw Exception(
-        data['message']?.toString() ??
-            data['error']?.toString() ??
-            errorMessage,
-      );
-    }
-
-    return data;
+    return 'فشل الطلب، رمز الاستجابة: ${response.statusCode}';
   }
 }
