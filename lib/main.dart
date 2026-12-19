@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import 'screens/currency_screen.dart';
@@ -9,6 +8,10 @@ import 'screens/gold_calculator_screen.dart';
 import 'screens/shop_directory_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/about_screen.dart';
+import 'screens/notifications_screen.dart';
+import 'screens/favorites_screen.dart';
+import 'screens/settings_screen.dart';
+import 'services/notification_service.dart';
 
 void main() {
   runApp(const IraqiExchangeApp());
@@ -58,11 +61,9 @@ class _MainNavigationState extends State<MainNavigation> {
 
   final List<Widget> _pages = const [
     HomeScreen(),
-    CurrencyScreen(),
-    ConverterScreen(),
-    MarketScreen(),
-    GoldScreen(),
-    GoldCalculatorScreen(),
+    NotificationsScreen(),
+    FavoritesScreen(),
+    SettingsScreen(),
   ];
 
   @override
@@ -77,9 +78,7 @@ class _MainNavigationState extends State<MainNavigation> {
         bottomNavigationBar: NavigationBar(
           selectedIndex: _selectedIndex,
           onDestinationSelected: (index) {
-            setState(() {
-              _selectedIndex = index;
-            });
+            setState(() => _selectedIndex = index);
           },
           backgroundColor: Colors.white,
           indicatorColor:
@@ -91,24 +90,19 @@ class _MainNavigationState extends State<MainNavigation> {
               label: 'الرئيسية',
             ),
             NavigationDestination(
-              icon: Icon(Icons.currency_exchange),
-              label: 'العملات',
+              icon: Icon(Icons.notifications_none),
+              selectedIcon: Icon(Icons.notifications),
+              label: 'الإشعارات',
             ),
             NavigationDestination(
-              icon: Icon(Icons.calculate_outlined),
-              label: 'المحوّل',
+              icon: Icon(Icons.favorite_border),
+              selectedIcon: Icon(Icons.favorite),
+              label: 'المفضلة',
             ),
             NavigationDestination(
-              icon: Icon(Icons.show_chart),
-              label: 'السوق',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.workspace_premium_outlined),
-              label: 'الذهب',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.calculate),
-              label: 'حاسبة الذهب',
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(Icons.settings),
+              label: 'الإعدادات',
             ),
           ],
         ),
@@ -117,8 +111,60 @@ class _MainNavigationState extends State<MainNavigation> {
   }
 }
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _unreadCount = 0;
+  bool _loadingNotifications = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUnreadCount();
+  }
+
+  Future<void> _loadUnreadCount() async {
+    if (_loadingNotifications) return;
+    _loadingNotifications = true;
+
+    try {
+      final notifications =
+          await NotificationService.getNotifications(limit: 100);
+
+      final count = notifications.where((entry) {
+        return entry['is_read'] != true && entry['read_at'] == null;
+      }).length;
+
+      if (mounted) {
+        setState(() => _unreadCount = count);
+      }
+    } catch (_) {
+      // يبقى التطبيق يعمل حتى عند تعذر تحميل الإشعارات.
+    } finally {
+      _loadingNotifications = false;
+    }
+  }
+
+  void _openNotifications() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const NotificationsScreen(),
+      ),
+    ).then((_) => _loadUnreadCount());
+  }
+
+  void _openPage(Widget page) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => page),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -155,8 +201,8 @@ class HomeScreen extends StatelessWidget {
       ),
       _ServiceItem(
         icon: Icons.storefront_outlined,
-        title: 'دليل الصيرفات والصاغة',
-        subtitle: 'دليل المحلات المسجلة',
+        title: 'دليل الأعمال',
+        subtitle: 'الصيرفات والصاغة ومنافذ الرواتب',
         page: const ShopDirectoryScreen(),
       ),
       _ServiceItem(
@@ -175,57 +221,67 @@ class HomeScreen extends StatelessWidget {
         ),
         actions: [
           IconButton(
+            tooltip: 'الإشعارات',
+            onPressed: _openNotifications,
+            icon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Icon(Icons.notifications_outlined, size: 27),
+                if (_unreadCount > 0)
+                  Positioned(
+                    top: -5,
+                    left: -7,
+                    child: Container(
+                      padding: const EdgeInsets.all(3),
+                      constraints: const BoxConstraints(
+                        minWidth: 17,
+                        minHeight: 17,
+                      ),
+                      decoration: const BoxDecoration(
+                        color: Colors.red,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        _unreadCount > 99 ? '99+' : '$_unreadCount',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          IconButton(
             tooltip: 'تسجيل الدخول',
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const LoginScreen(),
-                ),
-              );
-            },
+            onPressed: () => _openPage(const LoginScreen()),
             icon: const Icon(Icons.account_circle_outlined),
           ),
         ],
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final screenWidth = constraints.maxWidth;
-          final columns = screenWidth >= 600 ? 3 : 2;
+          final columns = constraints.maxWidth >= 600 ? 3 : 2;
 
           return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'أهلاً بك في البورصة العراقية',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: IraqiExchangeApp.darkGreen,
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                const Text(
-                  'كل الأسواق والخدمات في مكان واحد',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.black54,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 12),
+                const _WelcomeCard(),
+                const SizedBox(height: 18),
                 const Text(
                   'خدمات التطبيق',
                   style: TextStyle(
                     color: IraqiExchangeApp.darkGreen,
-                    fontSize: 17,
+                    fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 9),
+                const SizedBox(height: 10),
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
@@ -235,11 +291,10 @@ class HomeScreen extends StatelessWidget {
                     crossAxisCount: columns,
                     crossAxisSpacing: 10,
                     mainAxisSpacing: 10,
-                    childAspectRatio: columns == 2 ? 1.48 : 1.35,
+                    childAspectRatio: columns == 2 ? 1.42 : 1.3,
                   ),
                   itemBuilder: (context, index) {
                     final service = services[index];
-
                     return _serviceCard(context, service);
                   },
                 ),
@@ -264,33 +319,26 @@ class HomeScreen extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => service.page,
-            ),
-          );
-        },
+        onTap: () => _openPage(service.page),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: 6,
-            vertical: 9,
+            horizontal: 7,
+            vertical: 10,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               CircleAvatar(
-                radius: 22,
+                radius: 23,
                 backgroundColor:
                     IraqiExchangeApp.green.withValues(alpha: 0.12),
                 child: Icon(
                   service.icon,
                   color: IraqiExchangeApp.green,
-                  size: 23,
+                  size: 24,
                 ),
               ),
-              const SizedBox(height: 7),
+              const SizedBox(height: 8),
               Text(
                 service.title,
                 textAlign: TextAlign.center,
@@ -306,7 +354,7 @@ class HomeScreen extends StatelessWidget {
               Text(
                 service.subtitle,
                 textAlign: TextAlign.center,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: Colors.black54,
@@ -319,6 +367,141 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+class _WelcomeCard extends StatelessWidget {
+  const _WelcomeCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 15,
+        vertical: 17,
+      ),
+      decoration: BoxDecoration(
+        color: IraqiExchangeApp.darkGreen,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: IraqiExchangeApp.gold,
+          width: 1.5,
+        ),
+      ),
+      child: Row(
+        children: [
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'أهلاً بك في البورصة العراقية',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 9),
+                Text(
+                  'أسعارك وأسواقك العراقية في مكان واحد',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12,
+                    height: 1.6,
+                  ),
+                ),
+                SizedBox(height: 8),
+                Text(
+                  'نغطي أسواق جميع محافظات العراق',
+                  style: TextStyle(
+                    color: IraqiExchangeApp.gold,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          const SizedBox(
+            width: 82,
+            height: 112,
+            child: CustomPaint(
+              painter: _IraqFlagMapPainter(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _IraqFlagMapPainter extends CustomPainter {
+  const _IraqFlagMapPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(size.width * .19, size.height * .08)
+      ..lineTo(size.width * .38, size.height * .04)
+      ..lineTo(size.width * .48, size.height * .12)
+      ..lineTo(size.width * .70, size.height * .10)
+      ..lineTo(size.width * .83, size.height * .22)
+      ..lineTo(size.width * .78, size.height * .35)
+      ..lineTo(size.width * .91, size.height * .48)
+      ..lineTo(size.width * .78, size.height * .62)
+      ..lineTo(size.width * .73, size.height * .78)
+      ..lineTo(size.width * .59, size.height * .94)
+      ..lineTo(size.width * .48, size.height * .84)
+      ..lineTo(size.width * .39, size.height * .68)
+      ..lineTo(size.width * .26, size.height * .59)
+      ..lineTo(size.width * .16, size.height * .42)
+      ..lineTo(size.width * .08, size.height * .28)
+      ..close();
+
+    canvas.save();
+    canvas.clipPath(path);
+
+    final stripeHeight = size.height / 3;
+
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, size.width, stripeHeight),
+      Paint()..color = const Color(0xFFCE1126),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(0, stripeHeight, size.width, stripeHeight),
+      Paint()..color = Colors.white,
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(0, stripeHeight * 2, size.width, stripeHeight),
+      Paint()..color = Colors.black,
+    );
+
+    final greenPaint = Paint()
+      ..color = const Color(0xFF16865B)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+
+    final star = Path()
+      ..moveTo(size.width * .48, size.height * .38)
+      ..lineTo(size.width * .51, size.height * .45)
+      ..lineTo(size.width * .58, size.height * .45)
+      ..lineTo(size.width * .52, size.height * .50)
+      ..lineTo(size.width * .54, size.height * .57)
+      ..lineTo(size.width * .48, size.height * .53)
+      ..lineTo(size.width * .42, size.height * .57)
+      ..lineTo(size.width * .44, size.height * .50)
+      ..lineTo(size.width * .38, size.height * .45)
+      ..lineTo(size.width * .45, size.height * .45)
+      ..close();
+
+    canvas.drawPath(star, greenPaint);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _ServiceItem {
