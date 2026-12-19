@@ -10,8 +10,6 @@ class FavoritesScreen extends StatefulWidget {
 }
 
 class _FavoritesScreenState extends State<FavoritesScreen> {
-  final FavoritesService _service = FavoritesService();
-
   static const Color darkGreen = Color(0xFF123D30);
   static const Color green = Color(0xFF16865B);
   static const Color gold = Color(0xFFD6AD55);
@@ -34,7 +32,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     });
 
     try {
-      final result = await _service.getFavorites();
+      final result = await FavoritesService.getFavorites();
 
       if (!mounted) return;
 
@@ -56,17 +54,14 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     return (item['business_id'] ?? item['id'] ?? '').toString();
   }
 
-  Future<void> _removeFavorite(
-    Map<String, dynamic> item,
-  ) async {
+  Future<void> _removeFavorite(Map<String, dynamic> item) async {
     final id = _businessId(item);
-
     if (id.isEmpty) return;
 
     setState(() => _removingId = id);
 
     try {
-      await _service.removeFavorite(id);
+      await FavoritesService.removeFavorite(id);
 
       if (!mounted) return;
 
@@ -167,7 +162,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 ),
               ],
             ),
-
             if (governorate.isNotEmpty || address.isNotEmpty) ...[
               const SizedBox(height: 8),
               Row(
@@ -189,7 +183,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 ],
               ),
             ],
-
             if (rating != null) ...[
               const SizedBox(height: 7),
               Row(
@@ -200,7 +193,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 ],
               ),
             ],
-
             if (phone.isNotEmpty) ...[
               const SizedBox(height: 7),
               Row(
@@ -215,7 +207,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 ],
               ),
             ],
-
             if (whatsapp.isNotEmpty) ...[
               const SizedBox(height: 7),
               Row(
@@ -336,7 +327,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                           ),
                         ),
                         const SizedBox(height: 18),
-
                         if (_favorites.isEmpty)
                           const Padding(
                             padding: EdgeInsets.all(35),
