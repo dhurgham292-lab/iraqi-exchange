@@ -1,10 +1,6 @@
-
 import 'dart:convert';
-import 'dart:io';
-
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
-
 import 'session_service.dart';
 
 class PriceReportService {
@@ -14,72 +10,89 @@ class PriceReportService {
   static Future<Map<String, dynamic>> submitReport({
     required String businessId,
     required String description,
-    required File receipt,
+    required String receiptFileName,
+    required List<int> receiptBytes,
   }) async {
+    if (businessId.trim().isEmpty) {
+      throw Exception('معرّف المنشأة غير صالح');
+    }
+
+    if (description.trim().isEmpty) {
+      throw Exception('يرجى كتابة تفاصيل البلاغ');
+    }
+
+    if (receiptBytes.isEmpty) {
+      throw Exception('يجب إرفاق فاتورة أو إيصال');
+    }
+
+    final extension = receiptFileName
+        .split('.')
+        .last
+        .toLowerCase();
+
+    const allowedExtensions = ['jpg', 'jpeg', 'png', 'pdf'];
+
+    if (!allowedExtensions.contains(extension)) {
+      throw Exception('نوع الملف غير مدعوم');
+    }
+
     final token = await SessionService.getToken();
 
     if (token == null || token.isEmpty) {
       throw Exception('يرجى تسجيل الدخول أولاً');
     }
 
-    if (description.trim().isEmpty) {
-      throw Exception('يرجى توضيح سبب البلاغ');
-    }
-
-    if (!await receipt.exists()) {
-      throw Exception('ملف الإيصال غير موجود');
-    }
-
-    final extension = receipt.path.split('.').last.toLowerCase();
-
-    const allowedExtensions = ['jpg', 'jpeg', 'png', 'pdf'];
-
-    if (!allowedExtensions.contains(extension)) {
-      throw Exception('المسموح: JPG أو PNG أو PDF');
-    }
-
-    final request = http.MultipartRequest(
-      'POST',
-      Uri.parse('$baseUrl/businesses/$businessId/price-reports'),
+    final uri = Uri.parse(
+      '$baseUrl/businesses/$businessId/price-reports',
     );
 
+    final request = http.MultipartRequest('POST', uri);
+
     request.headers['Authorization'] = 'Bearer $token';
+
     request.fields['description'] = description.trim();
 
-    final mediaType = extension == 'pdf'
-        ? MediaType('application', 'pdf')
-        : MediaType('image', extension == 'jpg' ? 'jpeg' : extension);
+    final mimeType = extension == 'pdf'
+        ? 'application/pdf'
+        : extension == 'png'
+            ? 'image/png'
+            : 'image/jpeg';
 
     request.files.add(
-      await http.MultipartFile.fromPath(
+      http.MultipartFile.fromBytes(
         'receipt',
-        receipt.path,
-        contentType: mediaType,
+        receiptBytes,
+        filename: receiptFileName,
+        contentType: MediaType.parse(mimeType),
       ),
     );
 
     final streamedResponse = await request.send();
     final response = await http.Response.fromStream(streamedResponse);
 
-    Map<String, dynamic> data = {};
+    dynamic decoded;
 
     try {
-      final decoded = jsonDecode(response.body);
-      if (decoded is Map) {
-        data = Map<String, dynamic>.from(decoded);
-      }
+      decoded = jsonDecode(response.body);
     } catch (_) {
-      // التعامل مع الاستجابة غير النصية أدناه.
+      decoded = {'message': response.body};
     }
 
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw Exception(
-        data['message']?.toString() ??
-            data['error']?.toString() ??
-            'تعذر إرسال البلاغ',
-      );
+    if (response.statusCode >= 200 &&
+        response.statusCode < 300) {
+      if (decoded is Map<String, dynamic>) {
+        return decoded;
+      }
+
+      return {'success': true, 'data': decoded};
     }
 
-    return data;
+    final message = decoded is Map
+        ? decoded['message']?.toString()
+        : null;
+
+    throw Exception(
+      message ?? 'تعذر إرسال البلاغ (${response.statusCode})',
+    );
   }
 }
