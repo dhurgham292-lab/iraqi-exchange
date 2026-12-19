@@ -6,7 +6,7 @@ import 'session_service.dart';
 
 class FavoritesService {
   static const String baseUrl =
-      'https://iraqi-exchange-api-test.dhurgham2014.workers.dev';
+    'https://iraqi-exchange-api.dhurgham2014.workers.dev';
 
   static const int maxFavorites = 3;
 
