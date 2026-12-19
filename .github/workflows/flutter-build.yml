@@ -33,6 +33,42 @@ jobs:
       - name: Generate Android project
         run: flutter create --platforms=android --project-name=iraqi_exchange .
 
+      - name: Set Android compileSdk to 36
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          
+          files = [
+              Path("android/app/build.gradle.kts"),
+              Path("android/app/build.gradle"),
+          ]
+          
+          gradle = next((p for p in files if p.exists()), None)
+          if gradle is None:
+              raise SystemExit("Android app Gradle file not found")
+          
+          content = gradle.read_text()
+          pattern = r'(?m)^(\s*)compileSdk(?:Version)?\s*(?:=\s*)?.*$'
+          
+          updated, count = re.subn(
+              pattern,
+              lambda m: m.group(1) + (
+                  "compileSdk = 36"
+                  if gradle.suffix == ".kts"
+                  else "compileSdkVersion 36"
+              ),
+              content
+          )
+          
+          if count == 0:
+              raise SystemExit("Could not find compileSdk setting")
+          
+          gradle.write_text(updated)
+          print(f"Updated {gradle} to compileSdk 36")
+          PY
+
       - name: Configure Android SDK and app label
         run: |
           python3 - <<'PY'
