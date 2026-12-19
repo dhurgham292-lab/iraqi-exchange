@@ -1,98 +1,252 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
-import 'package:http_parser/http_parser.dart';
-import 'session_service.dart';
 
-class PriceReportService {
-  static const String baseUrl =
-      'https://iraqi-exchange-api-test.dhurgham2014.workers.dev';
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/material.dart';
+import '../services/price_report_service.dart';
 
-  static Future<Map<String, dynamic>> submitReport({
-    required String businessId,
-    required String description,
-    required String receiptFileName,
-    required List<int> receiptBytes,
-  }) async {
-    if (businessId.trim().isEmpty) {
-      throw Exception('معرّف المنشأة غير صالح');
-    }
+class PriceReportScreen extends StatefulWidget {
+  final String businessId;
 
-    if (description.trim().isEmpty) {
-      throw Exception('يرجى كتابة تفاصيل البلاغ');
-    }
+  const PriceReportScreen({
+    super.key,
+    required this.businessId,
+  });
 
-    if (receiptBytes.isEmpty) {
-      throw Exception('يجب إرفاق فاتورة أو إيصال');
-    }
+  @override
+  State<PriceReportScreen> createState() =>
+      _PriceReportScreenState();
+}
 
-    final extension = receiptFileName
-        .split('.')
-        .last
-        .toLowerCase();
+class _PriceReportScreenState extends State<PriceReportScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _descriptionController = TextEditingController();
 
-    const allowedExtensions = ['jpg', 'jpeg', 'png', 'pdf'];
+  PlatformFile? _receipt;
+  bool _isSending = false;
 
-    if (!allowedExtensions.contains(extension)) {
-      throw Exception('نوع الملف غير مدعوم');
-    }
+  @override
+  void dispose() {
+    _descriptionController.dispose();
+    super.dispose();
+  }
 
-    final token = await SessionService.getToken();
-
-    if (token == null || token.isEmpty) {
-      throw Exception('يرجى تسجيل الدخول أولاً');
-    }
-
-    final uri = Uri.parse(
-      '$baseUrl/businesses/$businessId/price-reports',
+  Future<void> _pickReceipt() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['jpg', 'jpeg', 'png', 'pdf'],
+      withData: true,
     );
 
-    final request = http.MultipartRequest('POST', uri);
+    if (result == null || result.files.isEmpty) return;
 
-    request.headers['Authorization'] = 'Bearer $token';
+    final file = result.files.first;
 
-    request.fields['description'] = description.trim();
+    if (file.bytes == null || file.bytes!.isEmpty) {
+      _showMessage('تعذر قراءة الملف، حاول اختياره مرة أخرى');
+      return;
+    }
 
-    final mimeType = extension == 'pdf'
-        ? 'application/pdf'
-        : extension == 'png'
-            ? 'image/png'
-            : 'image/jpeg';
+    if (file.size > 10 * 1024 * 1024) {
+      _showMessage('حجم الملف يجب ألا يتجاوز 10 ميغابايت');
+      return;
+    }
 
-    request.files.add(
-      http.MultipartFile.fromBytes(
-        'receipt',
-        receiptBytes,
-        filename: receiptFileName,
-        contentType: MediaType.parse(mimeType),
-      ),
-    );
+    setState(() {
+      _receipt = file;
+    });
+  }
 
-    final streamedResponse = await request.send();
-    final response = await http.Response.fromStream(streamedResponse);
+  Future<void> _submitReport() async {
+    if (!_formKey.currentState!.validate()) return;
 
-    dynamic decoded;
+    if (_receipt == null || _receipt!.bytes == null) {
+      _showMessage('يجب إرفاق فاتورة أو إيصال');
+      return;
+    }
+
+    setState(() => _isSending = true);
 
     try {
-      decoded = jsonDecode(response.body);
-    } catch (_) {
-      decoded = {'message': response.body};
-    }
+      await PriceReportService.submitReport(
+        businessId: widget.businessId,
+        description: _descriptionController.text.trim(),
+        receiptFileName: _receipt!.name,
+        receiptBytes: _receipt!.bytes!,
+      );
 
-    if (response.statusCode >= 200 &&
-        response.statusCode < 300) {
-      if (decoded is Map<String, dynamic>) {
-        return decoded;
+      if (!mounted) return;
+
+      _showMessage('تم إرسال البلاغ بنجاح');
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+
+      _showMessage(
+        e.toString().replaceFirst('Exception: ', ''),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSending = false);
       }
-
-      return {'success': true, 'data': decoded};
     }
+  }
 
-    final message = decoded is Map
-        ? decoded['message']?.toString()
-        : null;
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  }
 
-    throw Exception(
-      message ?? 'تعذر إرسال البلاغ (${response.statusCode})',
+  @override
+  Widget build(BuildContext context) {
+    const darkGreen = Color(0xFF123D30);
+    const gold = Color(0xFFD6AD55);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('الإبلاغ عن سعر'),
+        backgroundColor: darkGreen,
+        foregroundColor: Colors.white,
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Icon(
+                  Icons.report_problem_outlined,
+                  size: 65,
+                  color: gold,
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'الإبلاغ عن سعر غير صحيح',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                    color: darkGreen,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'ساعدنا في الحفاظ على دقة الأسعار. '
+                  'يرجى توضيح المشكلة وإرفاق فاتورة أو إيصال '
+                  'يثبت السعر الصحيح.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14),
+                ),
+                const SizedBox(height: 25),
+
+                TextFormField(
+                  controller: _descriptionController,
+                  maxLines: 5,
+                  decoration: const InputDecoration(
+                    labelText: 'تفاصيل البلاغ',
+                    hintText: 'اكتب السعر الظاهر والسعر الصحيح...',
+                    border: OutlineInputBorder(),
+                    alignLabelWithHint: true,
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'يرجى كتابة تفاصيل البلاغ';
+                    }
+
+                    if (value.trim().length < 10) {
+                      return 'يرجى توضيح البلاغ بشكل أكبر';
+                    }
+
+                    return null;
+                  },
+                ),
+
+                const SizedBox(height: 20),
+
+                OutlinedButton.icon(
+                  onPressed: _isSending ? null : _pickReceipt,
+                  icon: const Icon(Icons.attach_file),
+                  label: Text(
+                    _receipt == null
+                        ? 'إرفاق الفاتورة أو الإيصال'
+                        : 'تغيير المرفق',
+                  ),
+                ),
+
+                if (_receipt != null) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.green.withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.insert_drive_file,
+                          color: darkGreen,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            _receipt!.name,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: _isSending
+                              ? null
+                              : () => setState(() => _receipt = null),
+                          icon: const Icon(Icons.close),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+
+                const SizedBox(height: 10),
+                const Text(
+                  'الملفات المدعومة: JPG وPNG وPDF. '
+                  'الحد الأقصى للحجم 10 ميغابايت.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey,
+                  ),
+                ),
+
+                const SizedBox(height: 28),
+
+                ElevatedButton(
+                  onPressed: _isSending ? null : _submitReport,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: darkGreen,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                  ),
+                  child: _isSending
+                      ? const SizedBox(
+                          height: 22,
+                          width: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(
+                          'إرسال البلاغ',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
