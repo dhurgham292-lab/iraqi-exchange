@@ -6,7 +6,7 @@ import 'session_service.dart';
 
 class NotificationService {
   static const String baseUrl =
-      'https://iraqi-exchange-api-test.dhurgham2014.workers.dev';
+    'https://iraqi-exchange-api.dhurgham2014.workers.dev';
 
   static Future<List<Map<String, dynamic>>> getNotifications({
     int limit = 100,
