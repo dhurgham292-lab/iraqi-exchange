@@ -74,6 +74,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  String _roleLabel(String role) {
+    switch (role) {
+      case 'super_admin':
+        return 'المدير العام';
+      case 'admin_assistant':
+        return 'مساعد المدير';
+      case 'business_owner':
+        return 'صاحب منشأة';
+      default:
+        return 'مستخدم';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     const darkGreen = Color(0xFF123D30);
@@ -140,11 +153,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             _infoTile(
                               icon: Icons.badge_outlined,
                               title: 'نوع الحساب',
-                              value: role == 'business_owner'
-                                  ? 'صاحب منشأة'
-                                  : role == 'super_admin'
-                                      ? 'مدير النظام'
-                                      : 'مستخدم',
+                              value: _roleLabel(role),
                             ),
                           ],
                         ),
