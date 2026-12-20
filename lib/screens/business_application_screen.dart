@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import '../services/business_account_service.dart';
 
@@ -49,6 +50,8 @@ class _BusinessApplicationScreenState
   String _businessType = 'exchange';
   String? _governorate;
   bool _isSubmitting = false;
+
+  bool get _isPayroll => _businessType == 'payroll';
 
   @override
   void dispose() {
@@ -223,7 +226,7 @@ class _BusinessApplicationScreenState
                         value: 'exchange',
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: 7),
                     Expanded(
                       child: _typeCard(
                         title: 'محل ذهب',
@@ -231,8 +234,32 @@ class _BusinessApplicationScreenState
                         value: 'gold',
                       ),
                     ),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: _typeCard(
+                        title: 'منفذ رواتب',
+                        icon: Icons.account_balance_wallet_outlined,
+                        value: 'payroll',
+                      ),
+                    ),
                   ],
                 ),
+
+                const SizedBox(height: 14),
+
+                if (_isPayroll)
+                  _notice(
+                    icon: Icons.info_outline,
+                    message:
+                        'منافذ توزيع الرواتب لا تحتاج حالياً إلى رفع إجازات أو وثائق رسمية. '
+                        'سيتم مراجعة الطلب من الإدارة والموافقة عليه قبل ظهوره في الدليل.',
+                  )
+                else
+                  _notice(
+                    icon: Icons.verified_user_outlined,
+                    message:
+                        'تخضع طلبات الصيرفات ومحلات الذهب لمراجعة الإدارة والتحقق من الوثائق المطلوبة قبل اعتماد المنشأة.',
+                  ),
 
                 const SizedBox(height: 22),
 
@@ -288,31 +315,6 @@ class _BusinessApplicationScreenState
                   validator: (_) => null,
                 ),
 
-                const SizedBox(height: 20),
-
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8E8),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: gold),
-                  ),
-                  child: const Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Icons.info_outline, color: darkGreen),
-                      SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          'إرسال الطلب لا يعني اعتماد المنشأة مباشرة. '
-                          'ستتم مراجعة البيانات والوثائق من الإدارة قبل ظهورها في الدليل.',
-                          style: TextStyle(height: 1.6),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
                 const SizedBox(height: 24),
 
                 SizedBox(
@@ -353,6 +355,33 @@ class _BusinessApplicationScreenState
     );
   }
 
+  Widget _notice({
+    required IconData icon,
+    required String message,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF8E8),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: gold),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: darkGreen),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(height: 1.6),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _typeCard({
     required String title,
     required IconData icon,
@@ -364,7 +393,10 @@ class _BusinessApplicationScreenState
       onTap: () => setState(() => _businessType = value),
       borderRadius: BorderRadius.circular(14),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 17),
+        padding: const EdgeInsets.symmetric(
+          vertical: 17,
+          horizontal: 3,
+        ),
         decoration: BoxDecoration(
           color: selected ? darkGreen : Colors.white,
           borderRadius: BorderRadius.circular(14),
@@ -377,13 +409,15 @@ class _BusinessApplicationScreenState
           children: [
             Icon(
               icon,
-              size: 28,
+              size: 26,
               color: selected ? gold : green,
             ),
             const SizedBox(height: 7),
             Text(
               title,
+              textAlign: TextAlign.center,
               style: TextStyle(
+                fontSize: 12,
                 color: selected ? Colors.white : darkGreen,
                 fontWeight: FontWeight.bold,
               ),
