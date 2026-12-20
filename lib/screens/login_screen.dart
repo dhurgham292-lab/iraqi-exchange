@@ -272,7 +272,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         });
                       },
                       title: const Text(
-                        'صاحب صيرفة أو محل ذهب',
+                        'صاحب صيرفة أو محل ذهب أو منفذ توزيع رواتب',
                       ),
                     ),
                   ],
