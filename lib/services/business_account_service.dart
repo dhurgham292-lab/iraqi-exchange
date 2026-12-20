@@ -8,6 +8,12 @@ class BusinessAccountService {
   static const String baseUrl =
       'https://iraqi-exchange-api-test.dhurgham2014.workers.dev';
 
+  static const List<String> supportedBusinessTypes = [
+    'exchange',
+    'gold',
+    'payroll',
+  ];
+
   static Future<Map<String, dynamic>> submitApplication({
     required String businessName,
     required String businessType,
@@ -29,7 +35,7 @@ class BusinessAccountService {
       throw Exception('يرجى إكمال جميع الحقول المطلوبة');
     }
 
-    if (businessType != 'exchange' && businessType != 'gold') {
+    if (!supportedBusinessTypes.contains(businessType)) {
       throw Exception('نوع المنشأة غير صحيح');
     }
 
@@ -51,13 +57,19 @@ class BusinessAccountService {
       }),
     );
 
-    final decoded = jsonDecode(response.body);
+    dynamic decoded;
+
+    try {
+      decoded = jsonDecode(response.body);
+    } catch (_) {
+      throw Exception('استجابة غير مفهومة من الخادم');
+    }
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       if (decoded is Map) {
         throw Exception(
-          decoded['message'] ??
-              decoded['error'] ??
+          decoded['message']?.toString() ??
+              decoded['error']?.toString() ??
               'تعذر إرسال طلب المنشأة',
         );
       }
