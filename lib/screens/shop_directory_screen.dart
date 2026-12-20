@@ -6,8 +6,7 @@ class ShopDirectoryScreen extends StatefulWidget {
   const ShopDirectoryScreen({super.key});
 
   @override
-  State<ShopDirectoryScreen> createState() =>
-      _ShopDirectoryScreenState();
+  State<ShopDirectoryScreen> createState() => _ShopDirectoryScreenState();
 }
 
 class _ShopDirectoryScreenState extends State<ShopDirectoryScreen> {
@@ -50,6 +49,17 @@ class _ShopDirectoryScreenState extends State<ShopDirectoryScreen> {
     loadBusinesses();
   }
 
+  String get businessType {
+    switch (selectedType) {
+      case 1:
+        return 'gold';
+      case 2:
+        return 'payroll';
+      default:
+        return 'exchange';
+    }
+  }
+
   Future<void> loadBusinesses() async {
     setState(() {
       loading = true;
@@ -58,7 +68,7 @@ class _ShopDirectoryScreenState extends State<ShopDirectoryScreen> {
 
     try {
       final result = await BusinessService.getBusinesses(
-        type: selectedType == 0 ? 'exchange' : 'gold',
+        type: businessType,
         governorate: selectedGovernorate == 'جميع المحافظات'
             ? null
             : selectedGovernorate,
@@ -72,8 +82,7 @@ class _ShopDirectoryScreenState extends State<ShopDirectoryScreen> {
           return aPlan.compareTo(bPlan);
         }
 
-        final ratingComparison =
-            _rating(b).compareTo(_rating(a));
+        final ratingComparison = _rating(b).compareTo(_rating(a));
 
         if (ratingComparison != 0) {
           return ratingComparison;
@@ -131,18 +140,15 @@ class _ShopDirectoryScreenState extends State<ShopDirectoryScreen> {
   }
 
   String _phone(Map<String, dynamic> item) {
-    return (item['phone'] ?? item['phone_number'] ?? '')
-        .toString();
+    return (item['phone'] ?? item['phone_number'] ?? '').toString();
   }
 
   String _whatsapp(Map<String, dynamic> item) {
-    return (item['whatsapp'] ?? item['whatsapp_number'] ?? '')
-        .toString();
+    return (item['whatsapp'] ?? item['whatsapp_number'] ?? '').toString();
   }
 
   String _address(Map<String, dynamic> item) {
-    return (item['address'] ?? item['location'] ?? '')
-        .toString();
+    return (item['address'] ?? item['location'] ?? '').toString();
   }
 
   Color _badgeColor(Map<String, dynamic> item) {
@@ -181,12 +187,14 @@ class _ShopDirectoryScreenState extends State<ShopDirectoryScreen> {
         children: [
           Container(
             color: darkGreen,
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 18),
+            padding: const EdgeInsets.fromLTRB(10, 4, 10, 18),
             child: Row(
               children: [
                 _typeButton('الصيرفات', 0),
-                const SizedBox(width: 10),
+                const SizedBox(width: 6),
                 _typeButton('الصاغة', 1),
+                const SizedBox(width: 6),
+                _typeButton('منافذ الرواتب', 2),
               ],
             ),
           ),
@@ -243,7 +251,7 @@ class _ShopDirectoryScreenState extends State<ShopDirectoryScreen> {
           loadBusinesses();
         },
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
           decoration: BoxDecoration(
             color: selected ? gold : Colors.white12,
             borderRadius: BorderRadius.circular(10),
@@ -254,8 +262,10 @@ class _ShopDirectoryScreenState extends State<ShopDirectoryScreen> {
           child: Text(
             title,
             textAlign: TextAlign.center,
+            maxLines: 2,
             style: TextStyle(
               color: selected ? darkGreen : Colors.white,
+              fontSize: 12,
               fontWeight: FontWeight.bold,
             ),
           ),
