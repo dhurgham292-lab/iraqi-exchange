@@ -1,12 +1,59 @@
 
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-
 import 'session_service.dart';
 
 class AuthService {
   static const String baseUrl =
       'https://iraqi-exchange-api-test.dhurgham2014.workers.dev';
+
+  static Map<String, dynamic> _asMap(dynamic value) {
+    if (value is Map) {
+      return Map<String, dynamic>.from(value);
+    }
+    return <String, dynamic>{};
+  }
+
+  static Map<String, dynamic> _extractUser(
+    Map<String, dynamic> data,
+  ) {
+    final nestedData = _asMap(data['data']);
+    final user = _asMap(data['user']);
+    if (user.isNotEmpty) return user;
+
+    final nestedUser = _asMap(nestedData['user']);
+    if (nestedUser.isNotEmpty) return nestedUser;
+
+    if (data.containsKey('phone') ||
+        data.containsKey('full_name') ||
+        data.containsKey('role')) {
+      return data;
+    }
+
+    return nestedData;
+  }
+
+  static String? _extractRole(Map<String, dynamic> user) {
+    final role = user['role'] ??
+        user['account_type'] ??
+        user['user_type'];
+
+    final value = role?.toString().trim();
+    return value == null || value.isEmpty ? null : value;
+  }
+
+  static Future<void> _saveUser({
+    required String token,
+    required Map<String, dynamic> user,
+    String? fallbackPhone,
+  }) async {
+    await SessionService.saveSession(
+      token: token,
+      name: (user['full_name'] ?? user['name'])?.toString(),
+      phone: (user['phone'] ?? fallbackPhone)?.toString(),
+      role: _extractRole(user),
+    );
+  }
 
   static Future<Map<String, dynamic>> login({
     required String phone,
@@ -59,9 +106,7 @@ class AuthService {
 
     try {
       final decoded = jsonDecode(response.body);
-      if (decoded is! Map) {
-        throw Exception();
-      }
+      if (decoded is! Map) throw Exception();
       data = Map<String, dynamic>.from(decoded);
     } catch (_) {
       throw Exception('استجابة غير مفهومة من الخادم');
@@ -75,25 +120,25 @@ class AuthService {
       );
     }
 
+    final session = _asMap(data['session']);
+    final nestedData = _asMap(data['data']);
+
     final token = data['token'] ??
         data['access_token'] ??
-        (data['session'] is Map
-            ? data['session']['token']
-            : null);
+        session['token'] ??
+        nestedData['token'] ??
+        nestedData['access_token'];
 
     if (token == null || token.toString().isEmpty) {
       throw Exception('لم يرسل الخادم رمز الجلسة');
     }
 
-    final user = data['user'] is Map
-        ? Map<String, dynamic>.from(data['user'])
-        : <String, dynamic>{};
+    final user = _extractUser(data);
 
-    await SessionService.saveSession(
+    await _saveUser(
       token: token.toString(),
-      name: (user['full_name'] ?? user['name'])?.toString(),
-      phone: (user['phone'] ?? phone).toString(),
-      role: user['role']?.toString(),
+      user: user,
+      fallbackPhone: phone,
     );
 
     return {
@@ -128,12 +173,19 @@ class AuthService {
     }
 
     final decoded = jsonDecode(response.body);
-
-    if (decoded is Map) {
-      return Map<String, dynamic>.from(decoded);
+    if (decoded is! Map) {
+      throw Exception('بيانات الحساب غير صحيحة');
     }
 
-    throw Exception('بيانات الحساب غير صحيحة');
+    final data = Map<String, dynamic>.from(decoded);
+    final user = _extractUser(data);
+
+    await _saveUser(
+      token: token,
+      user: user,
+    );
+
+    return data;
   }
 
   static Future<void> logout() async {
