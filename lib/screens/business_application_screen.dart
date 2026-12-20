@@ -237,7 +237,7 @@ class _BusinessApplicationScreenState
                     const SizedBox(width: 7),
                     Expanded(
                       child: _typeCard(
-                        title: 'منفذ رواتب',
+                        title: 'منفذ توزيع رواتب',
                         icon: Icons.account_balance_wallet_outlined,
                         value: 'payroll',
                       ),
