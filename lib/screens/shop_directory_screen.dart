@@ -75,17 +75,17 @@ class _ShopDirectoryScreenState extends State<ShopDirectoryScreen> {
       );
 
       result.sort((a, b) {
+        final ratingComparison = _rating(b).compareTo(_rating(a));
+
+        if (ratingComparison != 0) {
+          return ratingComparison;
+        }
+
         final aPlan = _planOrder(a);
         final bPlan = _planOrder(b);
 
         if (aPlan != bPlan) {
           return aPlan.compareTo(bPlan);
-        }
-
-        final ratingComparison = _rating(b).compareTo(_rating(a));
-
-        if (ratingComparison != 0) {
-          return ratingComparison;
         }
 
         return _name(a).compareTo(_name(b));
@@ -194,7 +194,7 @@ class _ShopDirectoryScreenState extends State<ShopDirectoryScreen> {
                 const SizedBox(width: 6),
                 _typeButton('الصاغة', 1),
                 const SizedBox(width: 6),
-                _typeButton('منافذ الرواتب', 2),
+                _typeButton('منافذ توزيع الرواتب', 2),
               ],
             ),
           ),
