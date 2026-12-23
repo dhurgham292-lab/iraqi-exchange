@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../l10n/app_locale.dart';
 import 'package:flutter/services.dart';
 
 class GoldCalculatorScreen extends StatefulWidget {
@@ -93,10 +94,10 @@ class _GoldCalculatorScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('حاسبة الذهب'),
+        title: Text(tx(context, 'حاسبة الذهب')),
       ),
       body: Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: ['ar', 'ku', 'fa'].contains(Localizations.localeOf(context).languageCode) ? TextDirection.rtl : TextDirection.ltr,
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
