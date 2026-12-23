@@ -237,6 +237,7 @@ class _ShopDirectoryScreenState extends State<ShopDirectoryScreen> {
           ),
         ],
       ),
+      ),
     );
   }
 
@@ -437,7 +438,6 @@ class _ShopDirectoryScreenState extends State<ShopDirectoryScreen> {
           ),
         ),
       ],
-    );
     );
   }
 }
