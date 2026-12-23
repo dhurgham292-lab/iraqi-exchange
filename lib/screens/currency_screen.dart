@@ -55,7 +55,7 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
       if (!mounted) return;
 
       setState(() {
-        _error = tx(context, 'تعذر تحميل أسعار العملات. حاول مرة أخرى.');
+        _error = 'تعذر تحميل أسعار العملات. حاول مرة أخرى.';
         _loading = false;
       });
     }
