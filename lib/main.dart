@@ -299,7 +299,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisCount: columns,
                     crossAxisSpacing: 10,
                     mainAxisSpacing: 10,
-                    childAspectRatio: columns == 2 ? 1.42 : 1.3,
+                    childAspectRatio: columns == 2 ? 1.52 : 1.38,
                   ),
                   itemBuilder: (context, index) {
                     final service = services[index];
@@ -331,19 +331,19 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: 7,
-            vertical: 10,
+            vertical: 8,
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               CircleAvatar(
-                radius: 23,
+                radius: 20,
                 backgroundColor:
                     IraqiExchangeApp.green.withValues(alpha: 0.12),
                 child: Icon(
                   service.icon,
                   color: IraqiExchangeApp.green,
-                  size: 24,
+                  size: 22,
                 ),
               ),
               const SizedBox(height: 8),
@@ -385,8 +385,8 @@ class _WelcomeCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
-        horizontal: 18,
-        vertical: 22,
+        horizontal: 16,
+        vertical: 18,
       ),
       decoration: BoxDecoration(
         color: IraqiExchangeApp.darkGreen,
@@ -404,7 +404,7 @@ class _WelcomeCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.white,
-              fontSize: 19,
+              fontSize: 17,
               fontWeight: FontWeight.bold,
             ),
           ),
