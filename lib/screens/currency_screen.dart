@@ -209,7 +209,7 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
                       children: [
                         _dollarCard(),
                         const SizedBox(height: 18),
-                        const Text(
+                        Text(
                           tx(context, 'العملات العالمية مقابل الدينار العراقي'),
                           style: TextStyle(
                             fontSize: 18,
