@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../l10n/app_locale.dart';
 import '../services/gold_service.dart';
 
 class GoldScreen extends StatefulWidget {
@@ -88,7 +89,7 @@ class _GoldScreenState extends State<GoldScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('أسعار الذهب في العراق'),
+        title: Text(tx(context, 'أسعار الذهب في العراق')),
         actions: [
           IconButton(
             onPressed: _loading ? null : _loadPrices,
@@ -97,7 +98,7 @@ class _GoldScreenState extends State<GoldScreen> {
         ],
       ),
       body: Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: ['ar', 'ku', 'fa'].contains(Localizations.localeOf(context).languageCode) ? TextDirection.rtl : TextDirection.ltr,
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : _error != null
@@ -111,7 +112,7 @@ class _GoldScreenState extends State<GoldScreen> {
                         const SizedBox(height: 12),
                         ElevatedButton(
                           onPressed: _loadPrices,
-                          child: const Text('إعادة المحاولة'),
+                          child: Text(tx(context, 'إعادة المحاولة')),
                         ),
                       ],
                     ),
