@@ -89,38 +89,41 @@ class _MainNavigationState extends State<MainNavigation> {
         ),
         bottomNavigationBar: SafeArea(
           top: false,
-          child: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) {
-            setState(() => _selectedIndex = index);
-          },
-          backgroundColor: Colors.white,
-          indicatorColor:
-              IraqiExchangeApp.green.withValues(alpha: 0.15),
-          destinations: [
-            NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
-              label: tx(context, 'الرئيسية'),
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.notifications_none),
-              selectedIcon: Icon(Icons.notifications),
-              label: tx(context, 'الإشعارات'),
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.favorite_border),
-              selectedIcon: Icon(Icons.favorite),
-              label: tx(context, 'المفضلة'),
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.settings_outlined),
-              selectedIcon: Icon(Icons.settings),
-              label: tx(context, 'الإعدادات'),
-            ),
-          ],
+          child: BottomNavigationBar(
+            type: BottomNavigationBarType.fixed,
+            currentIndex: _selectedIndex,
+            onTap: (index) => setState(() => _selectedIndex = index),
+            backgroundColor: Colors.white,
+            selectedItemColor: IraqiExchangeApp.green,
+            unselectedItemColor: Colors.black54,
+            showSelectedLabels: true,
+            showUnselectedLabels: true,
+            selectedFontSize: 12,
+            unselectedFontSize: 11,
+            items: [
+              BottomNavigationBarItem(
+                icon: const Icon(Icons.home_outlined),
+                activeIcon: const Icon(Icons.home),
+                label: tx(context, 'الرئيسية'),
+              ),
+              BottomNavigationBarItem(
+                icon: const Icon(Icons.notifications_none),
+                activeIcon: const Icon(Icons.notifications),
+                label: tx(context, 'الإشعارات'),
+              ),
+              BottomNavigationBarItem(
+                icon: const Icon(Icons.favorite_border),
+                activeIcon: const Icon(Icons.favorite),
+                label: tx(context, 'المفضلة'),
+              ),
+              BottomNavigationBarItem(
+                icon: const Icon(Icons.settings_outlined),
+                activeIcon: const Icon(Icons.settings),
+                label: tx(context, 'الإعدادات'),
+              ),
+            ],
           ),
-        ),
+        )
       ),
     );
   }
