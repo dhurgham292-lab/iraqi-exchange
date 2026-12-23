@@ -1,6 +1,25 @@
 import 'package:flutter/material.dart';
 
-void main() => runApp(const IraqiExchange());
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  ErrorWidget.builder = (FlutterErrorDetails details) => Material(
+    color: Colors.white,
+    child: Directionality(
+      textDirection: TextDirection.rtl,
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            'تعذر تشغيل واجهة التطبيق.\\n${details.exceptionAsString()}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.red, fontSize: 14),
+          ),
+        ),
+      ),
+    ),
+  );
+  runApp(const IraqiExchange());
+}
 
 const green = Color(0xFF123D30), gold = Color(0xFFD6AD55);
 
