@@ -10,12 +10,13 @@ class IraqiExchange extends StatefulWidget {
 }
 
 class _IraqiExchangeState extends State<IraqiExchange> {
+  static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
   Locale locale = const Locale('ar');
   int tab = 0;
   bool price = true, general = true, account = true;
   String tr(String k) => (labels[locale.languageCode] ?? labels['ar']!)[k] ?? k;
   @override Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false, locale: locale,
+    debugShowCheckedModeBanner: false, locale: locale, navigatorKey: navigatorKey,
     supportedLocales: const [Locale('ar'),Locale('en'),Locale('ku'),Locale('fa')],
     theme: ThemeData(useMaterial3:true,scaffoldBackgroundColor:Colors.white,colorScheme:ColorScheme.fromSeed(seedColor:green,primary:green,secondary:gold)),
     home: Directionality(textDirection: locale.languageCode=='en'?TextDirection.ltr:TextDirection.rtl,child:Scaffold(
@@ -24,12 +25,27 @@ class _IraqiExchangeState extends State<IraqiExchange> {
         IconButton(onPressed:()=>page(tr('favorites')),icon:const Icon(Icons.favorite_border,color:gold)),
       ]),
       body: IndexedStack(index:tab,children:[home(),simple(tr('account')),settings(),simple(tr('about'))]),
-      bottomNavigationBar:NavigationBar(backgroundColor:Colors.white,selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),destinations:[
-        NavigationDestination(icon:const Icon(Icons.home_outlined),label:tr('home')),
-        NavigationDestination(icon:const Icon(Icons.person_outline),label:tr('account')),
-        NavigationDestination(icon:const Icon(Icons.settings_outlined),label:tr('settings')),
-        NavigationDestination(icon:const Icon(Icons.info_outline),label:tr('about')),
-      ]),
+      bottomNavigationBar: SafeArea(top: false, child: Container(
+        decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: Color(0xFFE7E7E7)))),
+        child: BottomNavigationBar(
+          type: BottomNavigationBarType.fixed,
+          backgroundColor: Colors.white,
+          selectedItemColor: green,
+          unselectedItemColor: Colors.grey,
+          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+          unselectedLabelStyle: const TextStyle(fontSize: 11),
+          showSelectedLabels: true,
+          showUnselectedLabels: true,
+          currentIndex: tab,
+          onTap: (v) => setState(() => tab = v),
+          items: [
+            BottomNavigationBarItem(icon: const Icon(Icons.home_outlined), activeIcon: const Icon(Icons.home), label: tr('home')),
+            BottomNavigationBarItem(icon: const Icon(Icons.person_outline), activeIcon: const Icon(Icons.person), label: tr('account')),
+            BottomNavigationBarItem(icon: const Icon(Icons.settings_outlined), activeIcon: const Icon(Icons.settings), label: tr('settings')),
+            BottomNavigationBarItem(icon: const Icon(Icons.info_outline), activeIcon: const Icon(Icons.info), label: tr('about')),
+          ],
+        ),
+      )),
     )),
   );
   Widget home()=>ListView(padding:const EdgeInsets.all(16),children:[
@@ -59,8 +75,30 @@ class _IraqiExchangeState extends State<IraqiExchange> {
   Widget item(String k,IconData i,VoidCallback f)=>Card(color:green,elevation:0,child:ListTile(onTap:f,leading:Icon(i,color:gold),title:Text(tr(k),style:const TextStyle(color:gold)),trailing:const Icon(Icons.chevron_left,color:gold)));
   Widget toggle(String k,bool v,ValueChanged<bool> f)=>Card(color:green,elevation:0,child:SwitchListTile(value:v,onChanged:f,activeColor:gold,title:Text(tr(k),style:const TextStyle(color:gold))));
   Widget simple(String s)=>Center(child:Text(s,style:const TextStyle(color:green,fontSize:19,fontWeight:FontWeight.bold)));
-  void page(String s)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>Scaffold(appBar:AppBar(title:Text(s)),body:simple(s))));
-  void chooseLanguage()async{final v=await showModalBottomSheet<String>(context:context,builder:(c)=>Column(mainAxisSize:MainAxisSize.min,children:[for(final e in {'ar':'العربية','en':'English','ku':'کوردی','fa':'فارسی'}.entries)ListTile(title:Text(e.value),onTap:()=>Navigator.pop(c,e.key))]));if(v!=null)setState(()=>locale=Locale(v));}
+  void page(String s) {
+    navigatorKey.currentState?.push(MaterialPageRoute(
+      builder: (_) => Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(backgroundColor: Colors.white, foregroundColor: green, title: Text(s)),
+        body: simple(s),
+      ),
+    ));
+  }
+  void chooseLanguage() async {
+    final navContext = navigatorKey.currentContext;
+    if (navContext == null) return;
+    final v = await showModalBottomSheet<String>(
+      context: navContext,
+      builder: (c) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final e in {'ar':'العربية','en':'English','ku':'کوردی','fa':'فارسی'}.entries)
+            ListTile(title: Text(e.value), onTap: () => Navigator.pop(c, e.key)),
+        ],
+      ),
+    );
+    if (v != null && mounted) setState(() => locale = Locale(v));
+  }
 }
 
 const labels={
