@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../l10n/app_locale.dart';
 import '../services/exchange_rate_service.dart';
 
 class CurrencyScreen extends StatefulWidget {
@@ -54,7 +55,7 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
       if (!mounted) return;
 
       setState(() {
-        _error = 'تعذر تحميل أسعار العملات. حاول مرة أخرى.';
+        _error = tx(context, 'تعذر تحميل أسعار العملات. حاول مرة أخرى.');
         _loading = false;
       });
     }
@@ -172,17 +173,17 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('أسعار العملات'),
+        title: Text(tx(context, 'أسعار العملات')),
         actions: [
           IconButton(
             onPressed: _loading ? null : _loadRates,
             icon: const Icon(Icons.refresh),
-            tooltip: 'تحديث الأسعار',
+            tooltip: tx(context, 'تحديث الأسعار'),
           ),
         ],
       ),
       body: Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: ['ar', 'ku', 'fa'].contains(Localizations.localeOf(context).languageCode) ? TextDirection.rtl : TextDirection.ltr,
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : _error != null
@@ -196,7 +197,7 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
                         const SizedBox(height: 12),
                         ElevatedButton(
                           onPressed: _loadRates,
-                          child: const Text('إعادة المحاولة'),
+                          child: Text(tx(context, 'إعادة المحاولة')),
                         ),
                       ],
                     ),
@@ -209,7 +210,7 @@ class _CurrencyScreenState extends State<CurrencyScreen> {
                         _dollarCard(),
                         const SizedBox(height: 18),
                         const Text(
-                          'العملات العالمية مقابل الدينار العراقي',
+                          tx(context, 'العملات العالمية مقابل الدينار العراقي'),
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
