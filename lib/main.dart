@@ -9,10 +9,12 @@ void main() {
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: Text(
-            'تعذر تشغيل واجهة التطبيق.\\n${details.exceptionAsString()}',
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.red, fontSize: 14),
+          child: SingleChildScrollView(
+            child: Text(
+              'تعذر تشغيل واجهة التطبيق.\\n${details.exceptionAsString()}\\n\\nتفاصيل التشخيص:\\n${details.stack?.toString() ?? 'لا يتوفر مسار الخطأ'}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.red, fontSize: 13),
+            ),
           ),
         ),
       ),
