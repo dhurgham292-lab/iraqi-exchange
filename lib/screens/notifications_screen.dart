@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../l10n/app_locale.dart';
 import '../services/notification_service.dart';
 
 class NotificationsScreen extends StatefulWidget {
@@ -273,11 +274,11 @@ class _NotificationsScreenState
   @override
   Widget build(BuildContext context) {
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: ['ar', 'ku', 'fa'].contains(Localizations.localeOf(context).languageCode) ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: const Color(0xFFF1F7F3),
         appBar: AppBar(
-          title: const Text('الإشعارات'),
+          title: Text(tx(context, 'الإشعارات')),
           centerTitle: true,
           backgroundColor: darkGreen,
           foregroundColor: Colors.white,
