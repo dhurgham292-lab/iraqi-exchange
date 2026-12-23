@@ -195,8 +195,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'الإعدادات',
+        title: Text(
+          tx(context, 'الإعدادات'),
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
@@ -274,23 +274,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
 
-                _sectionTitle('الحساب الشخصي'),
+                _sectionTitle(tx(context, 'الحساب الشخصي')),
 
                 _settingsTile(
                   icon: Icons.person_outline,
-                  title: 'الملف الشخصي والحساب',
-                  subtitle: 'بيانات الحساب ونوع المستخدم',
+                  title: tx(context, 'الملف الشخصي والحساب'),
+                  subtitle: tx(context, 'بيانات الحساب ونوع المستخدم'),
                   onTap: () => _openPage(const ProfileScreen()),
                 ),
 
                 _settingsTile(
                   icon: Icons.login,
-                  title: 'تسجيل الدخول',
-                  subtitle: 'الدخول إلى حسابك أو إنشاء حساب',
+                  title: tx(context, 'تسجيل الدخول'),
+                  subtitle: tx(context, 'الدخول إلى حسابك أو إنشاء حساب'),
                   onTap: () => _openPage(const LoginScreen()),
                 ),
 
-                _sectionTitle('الإشعارات'),
+                _sectionTitle(tx(context, 'الإشعارات')),
 
                 Card(
                   elevation: 0,
@@ -302,8 +302,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   child: Column(
                     children: [
                       _notificationSwitch(
-                        title: 'تنبيهات الأسعار',
-                        subtitle: 'تنبيهات تغير أسعار العملات والمنشآت',
+                        title: tx(context, 'تنبيهات الأسعار'),
+                        subtitle: tx(context, 'تنبيهات تغير أسعار العملات والمنشآت'),
                         value: _priceAlerts,
                         onChanged: (value) {
                           setState(() => _priceAlerts = value);
@@ -312,8 +312,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const Divider(height: 1, indent: 15, endIndent: 15),
                       _notificationSwitch(
-                        title: 'الإشعارات العامة',
-                        subtitle: 'الأخبار والتنبيهات العامة',
+                        title: tx(context, 'الإشعارات العامة'),
+                        subtitle: tx(context, 'الأخبار والتنبيهات العامة'),
                         value: _generalAlerts,
                         onChanged: (value) {
                           setState(() => _generalAlerts = value);
@@ -322,8 +322,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       const Divider(height: 1, indent: 15, endIndent: 15),
                       _notificationSwitch(
-                        title: 'إشعارات الحساب',
-                        subtitle: 'الاشتراكات وحالة الحساب',
+                        title: tx(context, 'إشعارات الحساب'),
+                        subtitle: tx(context, 'الاشتراكات وحالة الحساب'),
                         value: _accountAlerts,
                         onChanged: (value) {
                           setState(() => _accountAlerts = value);
@@ -334,12 +334,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
 
-                _sectionTitle('معلومات ومساعدة'),
+                _sectionTitle(tx(context, 'معلومات ومساعدة')),
 
                 _settingsTile(
                   icon: Icons.info_outline,
-                  title: 'حول التطبيق',
-                  subtitle: 'معلومات البورصة العراقية',
+                  title: tx(context, 'حول التطبيق'),
+                  subtitle: tx(context, 'معلومات البورصة العراقية'),
                   onTap: () => _openPage(const AboutScreen()),
                 ),
 
@@ -351,8 +351,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                 _settingsTile(
                   icon: Icons.support_agent,
-                  title: 'التواصل والدعم الفني',
-                  subtitle: 'المساعدة والاستفسارات',
+                  title: tx(context, 'التواصل والدعم الفني'),
+                  subtitle: tx(context, 'المساعدة والاستفسارات'),
                   onTap: _showSupport,
                 ),
 
