@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../l10n/app_locale.dart';
 
 import '../services/auth_service.dart';
 
@@ -114,10 +115,10 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: ['ar', 'ku', 'fa'].contains(Localizations.localeOf(context).languageCode) ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('حساب البورصة العراقية'),
+          title: Text(tx(context, 'حساب البورصة العراقية')),
         ),
         body: SafeArea(
           child: SingleChildScrollView(
