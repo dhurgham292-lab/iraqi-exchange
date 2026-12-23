@@ -137,7 +137,7 @@ class _MarketScreenState extends State<MarketScreen> {
         .toLowerCase()
         .replaceAll('_', ' ')
         .replaceAll('-', ' ')
-        .replaceAll(RegExp(r'\\s+'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
         .replaceAll(' governorate', '')
         .replaceAll(' province', '');
 
