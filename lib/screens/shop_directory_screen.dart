@@ -176,7 +176,9 @@ class _ShopDirectoryScreenState extends State<ShopDirectoryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return Directionality(
+      textDirection: ['ar', 'ku', 'fa'].contains(Localizations.localeOf(context).languageCode) ? TextDirection.rtl : TextDirection.ltr,
+      child: Scaffold(
       backgroundColor: const Color(0xFFF1F7F3),
       appBar: AppBar(
         backgroundColor: darkGreen,
@@ -435,7 +437,7 @@ class _ShopDirectoryScreenState extends State<ShopDirectoryScreen> {
           ),
         ),
       ],
-      ),
+    );
     );
   }
 }
