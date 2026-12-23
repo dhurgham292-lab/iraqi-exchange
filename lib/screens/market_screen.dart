@@ -243,21 +243,21 @@ class _MarketScreenState extends State<MarketScreen> {
                     color: Colors.white,
                     margin: const EdgeInsets.only(bottom: 8),
                     child: Padding(
-                      padding: const EdgeInsets.all(15),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
                               const CircleAvatar(
-                                radius: 17,
+                                radius: 14,
                                 backgroundColor: Color(0xFFE8F3ED),
                                 child: Icon(
                                   Icons.location_city,
                                   color: green,
                                 ),
                               ),
-                              const SizedBox(width: 10),
+                              const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   name,
@@ -275,7 +275,7 @@ class _MarketScreenState extends State<MarketScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 9),
+                          const SizedBox(height: 6),
                           Text(
                             tx(context, 'سعر البيع لكل 100 دولار'),
                             style: TextStyle(
@@ -289,7 +289,7 @@ class _MarketScreenState extends State<MarketScreen> {
                               Text(
                                 formatPrice(context, price),
                                 style: const TextStyle(
-                                  fontSize: 22,
+                                  fontSize: 20,
                                   fontWeight: FontWeight.bold,
                                   color: darkGreen,
                                 ),
@@ -306,7 +306,7 @@ class _MarketScreenState extends State<MarketScreen> {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 7),
                           Row(
                             children: [
                               const Icon(
