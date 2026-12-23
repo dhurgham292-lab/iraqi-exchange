@@ -165,7 +165,7 @@ jobs:
           changed = []
           for gradle in pub_cache.glob("*/android/build.gradle*"):
               content = gradle.read_text()
-              pattern = r"(?m)^(\\s*)compileSdk(?:Version)?\\s*(?:=\\s*)?.*$"
+              pattern = r"(?m)^(\s*)compileSdk(?:Version)?\s*(?:=\s*)?.*$"
               replacement = (
                   lambda m: m.group(1) + (
                       "compileSdk = 36" if gradle.suffix == ".kts"
