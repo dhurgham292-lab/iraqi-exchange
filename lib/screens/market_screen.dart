@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../l10n/app_locale.dart';
 
 class MarketScreen extends StatefulWidget {
@@ -19,12 +18,8 @@ class _MarketScreenState extends State<MarketScreen> {
   static const String apiUrl =
       'https://iraqi-exchange-api-test.dhurgham2014.workers.dev/market';
 
-  static const String sourceUrl =
-      'https://iqdrates.com/commodities?kind=city';
-
   static const Color darkGreen = Color(0xFF123D30);
   static const Color green = Color(0xFF16865B);
-  static const Color gold = Color(0xFFD6AD55);
 
   bool isLoading = true;
   String? errorMessage;
@@ -93,23 +88,6 @@ class _MarketScreenState extends State<MarketScreen> {
       return DateFormat('yyyy/MM/dd - HH:mm', 'en').format(date);
     } catch (_) {
       return 'وقت التحديث غير متوفر';
-    }
-  }
-
-  Future<void> openSource() async {
-    try {
-      await launchUrl(
-        Uri.parse(sourceUrl),
-        mode: LaunchMode.externalApplication,
-      );
-    } catch (_) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(tx(context, 'تعذر فتح رابط المصدر')),
-        ),
-      );
     }
   }
 
