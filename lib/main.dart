@@ -306,7 +306,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisCount: columns,
                     crossAxisSpacing: 10,
                     mainAxisSpacing: 10,
-                    childAspectRatio: columns == 2 ? 1.52 : 1.38,
+                    childAspectRatio: columns == 2 ? 1.68 : 1.52,
                   ),
                   itemBuilder: (context, index) {
                     final service = services[index];
