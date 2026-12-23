@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../l10n/app_locale.dart';
 import '../services/session_manager.dart';
 import 'login_screen.dart';
 
@@ -94,7 +95,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('حسابي'),
+        title: Text(tx(context, 'حسابي')),
         backgroundColor: darkGreen,
         foregroundColor: Colors.white,
       ),
