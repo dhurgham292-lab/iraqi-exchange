@@ -157,7 +157,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
                 : ListView(
                     padding: const EdgeInsets.all(20),
                     children: [
-                      const Text(
+                      Text(
                         tx(context, 'حوّل بين العملات بسهولة'),
                         style: TextStyle(
                           fontSize: 21,
@@ -172,7 +172,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
                             const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: tx(context, 'المبلغ'),
                           border: OutlineInputBorder(),
                           prefixIcon: Icon(Icons.payments_outlined),
@@ -221,7 +221,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
                         ),
                         child: Column(
                           children: [
-                            const Text(
+                            Text(
                               tx(context, 'نتيجة التحويل'),
                               style: TextStyle(
                                 color: Colors.white70,
