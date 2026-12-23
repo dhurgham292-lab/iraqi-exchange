@@ -36,6 +36,10 @@ class IraqiExchangeApp extends StatelessWidget {
       builder: (context, locale, _) => MaterialApp(
       locale: locale,
       supportedLocales: const [Locale('ar'), Locale('en'), Locale('ku'), Locale('fa')],
+      builder: (context, child) => Directionality(
+        textDirection: ['ar', 'ku', 'fa'].contains(locale.languageCode) ? TextDirection.rtl : TextDirection.ltr,
+        child: child ?? const SizedBox.shrink(),
+      ),
       debugShowCheckedModeBanner: false,
       title: 'البورصة العراقية',
       theme: ThemeData(
