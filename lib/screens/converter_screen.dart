@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../l10n/app_locale.dart';
 import '../services/exchange_rate_service.dart';
 import '../services/currency_converter.dart';
 import '../data/currencies.dart';
@@ -131,10 +132,10 @@ class _ConverterScreenState extends State<ConverterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('محول العملات'),
+        title: Text(tx(context, 'محول العملات')),
       ),
       body: Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: ['ar', 'ku', 'fa'].contains(Localizations.localeOf(context).languageCode) ? TextDirection.rtl : TextDirection.ltr,
         child: _loading
             ? const Center(
                 child: CircularProgressIndicator(),
@@ -148,7 +149,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
                         const SizedBox(height: 12),
                         ElevatedButton(
                           onPressed: _loadRates,
-                          child: const Text('إعادة المحاولة'),
+                          child: Text(tx(context, 'إعادة المحاولة')),
                         ),
                       ],
                     ),
@@ -157,7 +158,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
                     padding: const EdgeInsets.all(20),
                     children: [
                       const Text(
-                        'حوّل بين العملات بسهولة',
+                        tx(context, 'حوّل بين العملات بسهولة'),
                         style: TextStyle(
                           fontSize: 21,
                           fontWeight: FontWeight.bold,
@@ -172,7 +173,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
                           decimal: true,
                         ),
                         decoration: const InputDecoration(
-                          labelText: 'المبلغ',
+                          labelText: tx(context, 'المبلغ'),
                           border: OutlineInputBorder(),
                           prefixIcon: Icon(Icons.payments_outlined),
                         ),
@@ -221,7 +222,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
                         child: Column(
                           children: [
                             const Text(
-                              'نتيجة التحويل',
+                              tx(context, 'نتيجة التحويل'),
                               style: TextStyle(
                                 color: Colors.white70,
                                 fontSize: 16,
@@ -230,7 +231,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
                             const SizedBox(height: 12),
                             Text(
                               _result == null
-                                  ? 'أدخل مبلغاً صحيحاً'
+                                  ? tx(context, 'أدخل مبلغاً صحيحاً')
                                   : '${_result!.toStringAsFixed(4)} $_toCurrency',
                               textAlign: TextAlign.center,
                               style: const TextStyle(
@@ -246,7 +247,7 @@ class _ConverterScreenState extends State<ConverterScreen> {
                       OutlinedButton.icon(
                         onPressed: _loadRates,
                         icon: const Icon(Icons.refresh),
-                        label: const Text('تحديث أسعار التحويل'),
+                        label: Text(tx(context, 'تحديث أسعار التحويل')),
                       ),
                     ],
                   ),
