@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'l10n/app_locale.dart';
 
 import 'screens/currency_screen.dart';
 import 'screens/converter_screen.dart';
@@ -14,7 +15,9 @@ import 'screens/favorites_screen.dart';
 import 'screens/settings_screen.dart';
 import 'services/notification_service.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await AppLocale.load();
   runApp(const IraqiExchangeApp());
 }
 
@@ -28,7 +31,11 @@ class IraqiExchangeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return ValueListenableBuilder<Locale>(
+      valueListenable: AppLocale.notifier,
+      builder: (context, locale, _) => MaterialApp(
+      locale: locale,
+      supportedLocales: const [Locale('ar'), Locale('en'), Locale('ku'), Locale('fa')],
       debugShowCheckedModeBanner: false,
       title: 'البورصة العراقية',
       theme: ThemeData(
@@ -46,7 +53,7 @@ class IraqiExchangeApp extends StatelessWidget {
         ),
       ),
       home: const MainNavigation(),
-    );
+    ));
   }
 }
 
@@ -70,7 +77,7 @@ class _MainNavigationState extends State<MainNavigation> {
   @override
   Widget build(BuildContext context) {
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: ['ar', 'ku', 'fa'].contains(Localizations.localeOf(context).languageCode) ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         body: IndexedStack(
           index: _selectedIndex,
@@ -88,22 +95,22 @@ class _MainNavigationState extends State<MainNavigation> {
             NavigationDestination(
               icon: Icon(Icons.home_outlined),
               selectedIcon: Icon(Icons.home),
-              label: 'الرئيسية',
+              label: tx(context, 'الرئيسية'),
             ),
             NavigationDestination(
               icon: Icon(Icons.notifications_none),
               selectedIcon: Icon(Icons.notifications),
-              label: 'الإشعارات',
+              label: tx(context, 'الإشعارات'),
             ),
             NavigationDestination(
               icon: Icon(Icons.favorite_border),
               selectedIcon: Icon(Icons.favorite),
-              label: 'المفضلة',
+              label: tx(context, 'المفضلة'),
             ),
             NavigationDestination(
               icon: Icon(Icons.settings_outlined),
               selectedIcon: Icon(Icons.settings),
-              label: 'الإعدادات',
+              label: tx(context, 'الإعدادات'),
             ),
           ],
         ),
@@ -172,57 +179,57 @@ class _HomeScreenState extends State<HomeScreen> {
     final services = [
       _ServiceItem(
         icon: Icons.currency_exchange,
-        title: 'أسعار العملات',
-        subtitle: 'العملات العالمية',
+        title: tx(context, 'أسعار العملات'),
+        subtitle: tx(context, 'العملات العالمية'),
         page: const CurrencyScreen(),
       ),
       _ServiceItem(
         icon: Icons.calculate_outlined,
-        title: 'محول العملات',
-        subtitle: 'التحويل بين العملات',
+        title: tx(context, 'محول العملات'),
+        subtitle: tx(context, 'التحويل بين العملات'),
         page: const ConverterScreen(),
       ),
       _ServiceItem(
         icon: Icons.show_chart,
-        title: 'السوق المحلي',
-        subtitle: 'أسعار السوق العراقي',
+        title: tx(context, 'السوق المحلي'),
+        subtitle: tx(context, 'أسعار السوق العراقي'),
         page: const MarketScreen(),
       ),
       _ServiceItem(
         icon: Icons.workspace_premium_outlined,
-        title: 'أسعار الذهب',
-        subtitle: 'متابعة أسعار الذهب',
+        title: tx(context, 'أسعار الذهب'),
+        subtitle: tx(context, 'متابعة أسعار الذهب'),
         page: const GoldScreen(),
       ),
       _ServiceItem(
         icon: Icons.calculate,
-        title: 'حاسبة الذهب',
-        subtitle: 'حساب قيمة الذهب',
+        title: tx(context, 'حاسبة الذهب'),
+        subtitle: tx(context, 'حساب قيمة الذهب'),
         page: const GoldCalculatorScreen(),
       ),
       _ServiceItem(
         icon: Icons.storefront_outlined,
-        title: 'دليل الأعمال',
-        subtitle: 'الصيرفات والصاغة ومنافذ الرواتب',
+        title: tx(context, 'دليل الأعمال'),
+        subtitle: tx(context, 'الصيرفات والصاغة ومنافذ الرواتب'),
         page: const ShopDirectoryScreen(),
       ),
       _ServiceItem(
         icon: Icons.info_outline,
-        title: 'حول التطبيق',
-        subtitle: 'معلومات التطبيق',
+        title: tx(context, 'حول التطبيق'),
+        subtitle: tx(context, 'معلومات التطبيق'),
         page: const AboutScreen(),
       ),
     ];
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'البورصة العراقية',
+        title: Text(
+          tx(context, 'البورصة العراقية'),
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
-            tooltip: 'الإشعارات',
+            tooltip: tx(context, 'الإشعارات'),
             onPressed: _openNotifications,
             icon: Stack(
               clipBehavior: Clip.none,
@@ -257,7 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'تسجيل الدخول',
+            tooltip: tx(context, 'تسجيل الدخول'),
             onPressed: () => _openPage(const LoginScreen()),
             icon: const Icon(Icons.account_circle_outlined),
           ),
@@ -272,10 +279,10 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const _WelcomeCard(),
+                _WelcomeCard(),
                 const SizedBox(height: 18),
-                const Text(
-                  'خدمات التطبيق',
+                Text(
+                  tx(context, 'خدمات التطبيق'),
                   style: TextStyle(
                     color: IraqiExchangeApp.darkGreen,
                     fontSize: 18,
@@ -389,11 +396,11 @@ class _WelcomeCard extends StatelessWidget {
           width: 1.5,
         ),
       ),
-      child: const Column(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(
-            'أهلاً بك في البورصة العراقية',
+            tx(context, 'أهلاً بك في البورصة العراقية'),
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.white,
@@ -403,7 +410,7 @@ class _WelcomeCard extends StatelessWidget {
           ),
           SizedBox(height: 12),
           Text(
-            'أسعارك وأسواقك العراقية في مكان واحد',
+            tx(context, 'أسعارك وأسواقك العراقية في مكان واحد'),
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.white70,
@@ -413,7 +420,7 @@ class _WelcomeCard extends StatelessWidget {
           ),
           SizedBox(height: 10),
           Text(
-            'نغطي أسواق جميع محافظات العراق',
+            tx(context, 'نغطي أسواق جميع محافظات العراق'),
             textAlign: TextAlign.center,
             style: TextStyle(
               color: IraqiExchangeApp.gold,
