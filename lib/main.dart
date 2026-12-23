@@ -14,7 +14,6 @@ import 'screens/notifications_screen.dart';
 import 'screens/favorites_screen.dart';
 import 'screens/settings_screen.dart';
 import 'services/notification_service.dart';
-import 'services/exchange_rate_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -84,14 +83,13 @@ class _MainNavigationState extends State<MainNavigation> {
     return Directionality(
       textDirection: ['ar', 'ku', 'fa'].contains(Localizations.localeOf(context).languageCode) ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
-        body: SafeArea(
-          top: false,
-          child: IndexedStack(
-            index: _selectedIndex,
-            children: _pages,
-          ),
+        body: IndexedStack(
+          index: _selectedIndex,
+          children: _pages,
         ),
-        bottomNavigationBar: NavigationBar(
+        bottomNavigationBar: SafeArea(
+          top: false,
+          child: NavigationBar(
           selectedIndex: _selectedIndex,
           onDestinationSelected: (index) {
             setState(() => _selectedIndex = index);
@@ -121,6 +119,7 @@ class _MainNavigationState extends State<MainNavigation> {
               label: tx(context, 'الإعدادات'),
             ),
           ],
+          ),
         ),
       ),
     );
@@ -137,80 +136,11 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _unreadCount = 0;
   bool _loadingNotifications = false;
-  final ExchangeRateService _exchangeRateService = ExchangeRateService();
-  Map<String, dynamic> _homeDollarRates = {};
-  bool _loadingDollar = true;
 
   @override
   void initState() {
     super.initState();
     _loadUnreadCount();
-    _loadHomeDollar();
-  }
-
-  Future<void> _loadHomeDollar() async {
-    try {
-      final rates = await _exchangeRateService.fetchRates();
-      if (!mounted) return;
-      setState(() {
-        _homeDollarRates = rates;
-        _loadingDollar = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _loadingDollar = false);
-    }
-  }
-
-  String _homePrice(dynamic value) {
-    if (value is! num) return 'غير متوفر';
-    return value.toStringAsFixed(2);
-  }
-
-  Widget _homeDollarCard() {
-    return Card(
-      color: IraqiExchangeApp.darkGreen,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              tx(context, 'الدولار الأمريكي مقابل الدينار العراقي'),
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
-            ),
-            const SizedBox(height: 12),
-            if (_loadingDollar)
-              const Center(child: SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)))
-            else if (_homeDollarRates.isEmpty)
-              Row(
-                children: [
-                  const Expanded(child: Text('تعذر تحميل سعر الدولار', style: TextStyle(color: Colors.white70))),
-                  IconButton(onPressed: _loadHomeDollar, icon: const Icon(Icons.refresh, color: Colors.white)),
-                ],
-              )
-            else
-              Row(
-                children: [
-                  Expanded(child: Column(children: [
-                    const Text('شراء الصيرفة', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                    const SizedBox(height: 4),
-                    Text('${_homePrice(_homeDollarRates['USD_BUY'])} د.ع', style: const TextStyle(color: IraqiExchangeApp.gold, fontWeight: FontWeight.bold, fontSize: 17)),
-                  ])),
-                  Container(width: 1, height: 38, color: Colors.white24),
-                  Expanded(child: Column(children: [
-                    const Text('بيع الصيرفة', style: TextStyle(color: Colors.white70, fontSize: 12)),
-                    const SizedBox(height: 4),
-                    Text('${_homePrice(_homeDollarRates['USD_SELL'])} د.ع', style: const TextStyle(color: IraqiExchangeApp.gold, fontWeight: FontWeight.bold, fontSize: 17)),
-                  ])),
-                ],
-              ),
-          ],
-        ),
-      ),
-    );
   }
 
   Future<void> _loadUnreadCount() async {
@@ -349,14 +279,14 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: LayoutBuilder(
         builder: (context, constraints) {
+          final columns = constraints.maxWidth >= 600 ? 3 : 2;
+
           return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _WelcomeCard(),
-                const SizedBox(height: 12),
-                _homeDollarCard(),
                 const SizedBox(height: 18),
                 Text(
                   tx(context, 'خدمات التطبيق'),
@@ -367,10 +297,22 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                ...services.map((service) => Padding(
-                  padding: const EdgeInsets.only(bottom: 7),
-                  child: _serviceCard(context, service),
-                )),
+                GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: services.length,
+                  gridDelegate:
+                      SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    crossAxisSpacing: 10,
+                    mainAxisSpacing: 10,
+                    childAspectRatio: columns == 2 ? 1.52 : 1.38,
+                  ),
+                  itemBuilder: (context, index) {
+                    final service = services[index];
+                    return _serviceCard(context, service);
+                  },
+                ),
               ],
             ),
           );
@@ -383,33 +325,58 @@ class _HomeScreenState extends State<HomeScreen> {
     BuildContext context,
     _ServiceItem service,
   ) {
-    return SizedBox(
-      height: 52,
-      child: Card(
-        color: Colors.white,
-        elevation: 1,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => _openPage(service.page),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Text(
+    return Card(
+      color: Colors.white,
+      elevation: 1,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => _openPage(service.page),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: 7,
+            vertical: 8,
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CircleAvatar(
+                radius: 20,
+                backgroundColor:
+                    IraqiExchangeApp.green.withValues(alpha: 0.12),
+                child: Icon(
+                  service.icon,
+                  color: IraqiExchangeApp.green,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
                 service.title,
-                maxLines: 1,
+                textAlign: TextAlign.center,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: IraqiExchangeApp.darkGreen,
                   fontWeight: FontWeight.bold,
-                  fontSize: 14,
+                  fontSize: 13,
                 ),
               ),
-            ),
+              const SizedBox(height: 3),
+              Text(
+                service.subtitle,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.black54,
+                  fontSize: 10,
+                ),
+              ),
+            ],
           ),
         ),
       ),
