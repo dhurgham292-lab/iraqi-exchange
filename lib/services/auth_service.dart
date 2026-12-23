@@ -66,7 +66,7 @@ class AuthService {
         'phone': phone.trim(),
         'password': password,
       }),
-    );
+    ).timeout(const Duration(seconds: 20));
 
     return _handleAuthResponse(response, phone: phone);
   }
@@ -93,7 +93,7 @@ class AuthService {
         'password': password,
         'account_type': accountType,
       }),
-    );
+    ).timeout(const Duration(seconds: 20));
 
     return _handleAuthResponse(response, phone: phone);
   }
@@ -161,7 +161,7 @@ class AuthService {
         'Accept': 'application/json',
         'Authorization': 'Bearer $token',
       },
-    );
+    ).timeout(const Duration(seconds: 20));
 
     if (response.statusCode == 401) {
       await SessionService.clearSession();
@@ -199,7 +199,7 @@ class AuthService {
             'Authorization': 'Bearer $token',
             'Content-Type': 'application/json',
           },
-        );
+        ).timeout(const Duration(seconds: 20));
       }
     } finally {
       await SessionService.clearSession();
