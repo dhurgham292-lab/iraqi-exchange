@@ -106,7 +106,7 @@ class _MarketScreenState extends State<MarketScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(tx(context, 'تعذر فتح رابط المصدر')),
         ),
       );
@@ -218,7 +218,7 @@ class _MarketScreenState extends State<MarketScreen> {
                 const SizedBox(height: 12),
 
                 if (cities.isEmpty)
-                  const Card(
+                  Card(
                     child: Padding(
                       padding: EdgeInsets.all(18),
                       child: Text(
@@ -358,7 +358,7 @@ class _MarketScreenState extends State<MarketScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Row(
+                        Row(
                           children: [
                             Icon(Icons.info_outline, color: gold),
                             SizedBox(width: 8),
@@ -375,7 +375,7 @@ class _MarketScreenState extends State<MarketScreen> {
                         const SizedBox(height: 8),
                         InkWell(
                           onTap: openSource,
-                          child: const Text(
+                          child: Text(
                             tx(context, 'زيارة مصدر البيانات'),
                             style: TextStyle(
                               color: green,
@@ -392,7 +392,7 @@ class _MarketScreenState extends State<MarketScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        const Text(
+                        Text(
                           tx(context, 'الأسعار إرشادية وقد تختلف عن أسعار الصيرفات الفعلية. الأسعار القديمة موضحة بتنبيه.'),
                           style: TextStyle(fontSize: 12),
                         ),
