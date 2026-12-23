@@ -38,7 +38,6 @@ const Map<String, Map<String, String>> _translations = {
     'أسعار السوق العراقي':'Iraqi Market Prices','أسعار السوق العراقي':'Iraqi Market Prices',
     'أسعار السوق العراقي':'Iraqi Market Prices','أسعار السوق العراقي':'Iraqi Market Prices',
     'أسعار السوق العراقي':'Iraqi Market Prices','أسعار السوق العراقي':'Iraqi Market Prices',
-    'أسعار السوق العراقي':'Iraqi Market Prices',
     'أسعار الذهب':'Gold Prices','متابعة أسعار الذهب':'Track gold prices','حاسبة الذهب':'Gold Calculator','حساب قيمة الذهب':'Calculate gold value',
     'دليل الأعمال':'Business Directory','الصيرفات والصاغة ومنافذ الرواتب':'Exchange offices, gold shops and salary outlets','حول التطبيق':'About the App',
     'معلومات التطبيق':'App information','خدمات التطبيق':'App Services','أهلاً بك في البورصة العراقية':'Welcome to Iraqi Exchange',
