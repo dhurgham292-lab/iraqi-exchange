@@ -212,7 +212,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: gold, width: 1.2),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
                       CircleAvatar(
                         radius: 25,
@@ -229,7 +229,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'إعدادات البورصة العراقية',
+                              tx(context, 'إعدادات البورصة العراقية'),
                               style: TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
@@ -238,7 +238,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             SizedBox(height: 5),
                             Text(
-                              'إدارة حسابك وتفضيلات التطبيق',
+                              tx(context, 'إدارة حسابك وتفضيلات التطبيق'),
                               style: TextStyle(
                                 color: Colors.white70,
                                 fontSize: 11,
@@ -358,9 +358,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                 const SizedBox(height: 15),
 
-                const Center(
+                Center(
                   child: Text(
-                    'البورصة العراقية',
+                    tx(context, 'البورصة العراقية'),
                     style: TextStyle(
                       color: darkGreen,
                       fontWeight: FontWeight.bold,
@@ -368,9 +368,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Center(
+                Center(
                   child: Text(
-                    'أسعارك وأسواقك العراقية في مكان واحد',
+                    tx(context, 'أسعارك وأسواقك العراقية في مكان واحد'),
                     style: TextStyle(
                       color: Colors.grey,
                       fontSize: 11,
