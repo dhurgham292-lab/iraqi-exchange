@@ -82,11 +82,20 @@ const Map<String, Map<String, String>> _translations = {
     'تعذر فتح رابط المصدر':'Could not open the source link','وقت التحديث غير متوفر':'Update time unavailable',
     'الأسعار إرشادية وقد تختلف عن أسعار الصيرفات الفعلية. الأسعار القديمة موضحة بتنبيه.':'Prices are indicative and may differ from actual exchange office prices. Older prices are marked with an alert.',
     'سعر البيع لكل 100 دولار':'Selling price per 100 dollars','أسعار المدن':'City prices',
+    'دليل المنشآت':'Business Directory',
+    'حساب البورصة العراقية':'Iraqi Exchange Account',
+    'حسابي':'My Account',
   },
   'fa': {
     'إشعارات الحساب':'اعلان‌های حساب','معلومات ومساعدة':'اطلاعات و راهنما','معلومات البورصة العراقية':'اطلاعات بورس عراق',
+    'دليل المنشآت':'راهنمای مراکز کسب‌وکار',
+    'حساب البورصة العراقية':'حساب بورس عراق',
+    'حسابي':'حساب من',
   },
   'ku': {
+    'دليل المنشآت':'ڕێنمایی دامەزراوەکان',
+    'حساب البورصة العراقية':'هەژماری بۆرسەی عێراق',
+    'حسابي':'هەژمارەکەم',
   },
 };
 
