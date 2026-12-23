@@ -165,23 +165,10 @@ jobs:
           changed = []
           for gradle in pub_cache.glob("*/android/build.gradle*"):
               content = gradle.read_text()
-              pattern = r'(?m)^(\\s*)compileSdk(?:Version)?\\s*(?:=\\s*)?.*        run: dart run flutter_launcher_icons
-
-      - name: Build release APK
-        run: flutter build apk --release
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: iraqi-exchange-release
-          path: build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-          retention-days: 14
-
+              pattern = r"(?m)^(\\s*)compileSdk(?:Version)?\\s*(?:=\\s*)?.*$"
               replacement = (
                   lambda m: m.group(1) + (
-                      "compileSdk = 36"
-                      if gradle.suffix == ".kts"
+                      "compileSdk = 36" if gradle.suffix == ".kts"
                       else "compileSdkVersion 36"
                   )
               )
@@ -192,7 +179,6 @@ jobs:
 
           print(f"Updated {len(changed)} Android plugin Gradle files to compileSdk 36")
           PY
-
       - name: Generate launcher icons
         run: dart run flutter_launcher_icons
 
