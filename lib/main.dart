@@ -91,7 +91,7 @@ class _MainNavigationState extends State<MainNavigation> {
           backgroundColor: Colors.white,
           indicatorColor:
               IraqiExchangeApp.green.withValues(alpha: 0.15),
-          destinations: const [
+          destinations: [
             NavigationDestination(
               icon: Icon(Icons.home_outlined),
               selectedIcon: Icon(Icons.home),
