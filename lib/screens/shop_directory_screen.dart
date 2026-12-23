@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../l10n/app_locale.dart';
 import '../services/business_service.dart';
 
 class ShopDirectoryScreen extends StatefulWidget {
@@ -180,7 +181,7 @@ class _ShopDirectoryScreenState extends State<ShopDirectoryScreen> {
       appBar: AppBar(
         backgroundColor: darkGreen,
         foregroundColor: Colors.white,
-        title: const Text('دليل المنشآت'),
+        title: Text(tx(context, 'دليل المنشآت')),
         centerTitle: true,
       ),
       body: Column(
@@ -434,6 +435,7 @@ class _ShopDirectoryScreenState extends State<ShopDirectoryScreen> {
           ),
         ),
       ],
+      ),
     );
   }
 }
