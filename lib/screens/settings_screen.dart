@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/app_locale.dart';
 
 import 'profile_screen.dart';
 import 'login_screen.dart';
@@ -247,6 +248,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ],
+                  ),
+                ),
+
+                Card(
+                  elevation: 0,
+                  color: Colors.white,
+                  child: ValueListenableBuilder<Locale>(
+                    valueListenable: AppLocale.notifier,
+                    builder: (context, locale, _) => ListTile(
+                      leading: const Icon(Icons.language, color: green),
+                      title: Text(tx(context, 'اختيار اللغة'), style: const TextStyle(color: darkGreen, fontWeight: FontWeight.w600)),
+                      trailing: DropdownButton<String>(
+                        value: locale.languageCode,
+                        underline: const SizedBox.shrink(),
+                        items: [
+                          DropdownMenuItem(value: 'ar', child: Text(tx(context, 'العربية'))),
+                          DropdownMenuItem(value: 'en', child: Text(tx(context, 'الإنجليزية'))),
+                          DropdownMenuItem(value: 'ku', child: Text(tx(context, 'الكردية'))),
+                          DropdownMenuItem(value: 'fa', child: Text(tx(context, 'الفارسية'))),
+                        ],
+                        onChanged: (value) { if (value != null) AppLocale.set(value); },
+                      ),
+                    ),
                   ),
                 ),
 
