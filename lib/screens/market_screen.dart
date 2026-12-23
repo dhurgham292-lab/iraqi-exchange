@@ -113,9 +113,126 @@ class _MarketScreenState extends State<MarketScreen> {
     }
   }
 
+  dynamic _latestUpdateValue(List<dynamic> cities) {
+    final updatedAt = marketData?['updatedAt'];
+    if (updatedAt is String && updatedAt.isNotEmpty) return updatedAt;
+
+    DateTime? latest;
+    for (final item in cities) {
+      if (item is! Map) continue;
+      final value = item['valueAt'];
+      if (value is! String || value.isEmpty) continue;
+      final parsed = DateTime.tryParse(value);
+      if (parsed != null && (latest == null || parsed.isAfter(latest))) {
+        latest = parsed;
+      }
+    }
+    return latest?.toIso8601String();
+  }
+
+  String _localizedProvinceName(BuildContext context, String rawName) {
+    final language = Localizations.localeOf(context).languageCode;
+    final normalized = rawName
+        .trim()
+        .toLowerCase()
+        .replaceAll('_', ' ')
+        .replaceAll('-', ' ')
+        .replaceAll(RegExp(r'\\s+'), ' ')
+        .replaceAll(' governorate', '')
+        .replaceAll(' province', '');
+
+    const aliases = <String, String>{
+      'al anbar': 'anbar',
+      'anbar': 'anbar',
+      'baghdad': 'baghdad',
+      'basra': 'basra',
+      'basrah': 'basra',
+      'duhok': 'duhok',
+      'dohuk': 'duhok',
+      'erbil': 'erbil',
+      'arbil': 'erbil',
+      'arbīl': 'erbil',
+      'babylon': 'babil',
+      'babil': 'babil',
+      'hillah': 'babil',
+      'diyala': 'diyala',
+      'baqubah': 'diyala',
+      'karbala': 'karbala',
+      'kerbala': 'karbala',
+      'kirkuk': 'kirkuk',
+      'maysan': 'maysan',
+      'am tres': 'maysan',
+      'muthanna': 'muthanna',
+      'samawah': 'muthanna',
+      'najaf': 'najaf',
+      'al najaf': 'najaf',
+      'nineveh': 'nineveh',
+      'ninawa': 'nineveh',
+      'mosul': 'nineveh',
+      'qadisiyah': 'qadisiyah',
+      'al qadisiyah': 'qadisiyah',
+      'diwaniyah': 'qadisiyah',
+      'salah al din': 'salah al din',
+      'saladin': 'salah al din',
+      'tikrit': 'salah al din',
+      'sulaymaniyah': 'sulaymaniyah',
+      'sulaimani': 'sulaymaniyah',
+      'sulaimaniya': 'sulaymaniyah',
+      'wasit': 'wasit',
+      'kut': 'wasit',
+      'thi qar': 'thi qar',
+      'dhi qar': 'thi qar',
+      'nasiriyah': 'thi qar',
+      'halabja': 'halabja',
+    };
+
+    final key = aliases[normalized] ?? normalized;
+    const names = <String, Map<String, String>>{
+      'ar': {
+        'anbar': 'الأنبار', 'baghdad': 'بغداد', 'basra': 'البصرة',
+        'duhok': 'دهوك', 'erbil': 'أربيل', 'babil': 'بابل',
+        'diyala': 'ديالى', 'karbala': 'كربلاء', 'kirkuk': 'كركوك',
+        'maysan': 'ميسان', 'muthanna': 'المثنى', 'najaf': 'النجف',
+        'nineveh': 'نينوى', 'qadisiyah': 'القادسية',
+        'salah al din': 'صلاح الدين', 'sulaymaniyah': 'السليمانية',
+        'wasit': 'واسط', 'thi qar': 'ذي قار', 'halabja': 'حلبجة',
+      },
+      'en': {
+        'anbar': 'Anbar', 'baghdad': 'Baghdad', 'basra': 'Basra',
+        'duhok': 'Duhok', 'erbil': 'Erbil', 'babil': 'Babil',
+        'diyala': 'Diyala', 'karbala': 'Karbala', 'kirkuk': 'Kirkuk',
+        'maysan': 'Maysan', 'muthanna': 'Muthanna', 'najaf': 'Najaf',
+        'nineveh': 'Nineveh', 'qadisiyah': 'Al-Qadisiyah',
+        'salah al din': 'Saladin', 'sulaymaniyah': 'Sulaymaniyah',
+        'wasit': 'Wasit', 'thi qar': 'Dhi Qar', 'halabja': 'Halabja',
+      },
+      'ku': {
+        'anbar': 'ئەنبار', 'baghdad': 'بەغدا', 'basra': 'بەسرە',
+        'duhok': 'دهۆک', 'erbil': 'هەولێر', 'babil': 'بابل',
+        'diyala': 'دیالە', 'karbala': 'کەربەلا', 'kirkuk': 'کەرکووک',
+        'maysan': 'مەیسان', 'muthanna': 'موسەننا', 'najaf': 'نەجەف',
+        'nineveh': 'نەینەوا', 'qadisiyah': 'قادسییە',
+        'salah al din': 'سەلاحەدین', 'sulaymaniyah': 'سلێمانی',
+        'wasit': 'واسط', 'thi qar': 'زی قار', 'halabja': 'هەڵەبجە',
+      },
+      'fa': {
+        'anbar': 'انبار', 'baghdad': 'بغداد', 'basra': 'بصره',
+        'duhok': 'دهوک', 'erbil': 'اربیل', 'babil': 'بابل',
+        'diyala': 'دیاله', 'karbala': 'کربلا', 'kirkuk': 'کرکوک',
+        'maysan': 'میسان', 'muthanna': 'مثنی', 'najaf': 'نجف',
+        'nineveh': 'نینوا', 'qadisiyah': 'قادسیه',
+        'salah al din': 'صلاح‌الدین', 'sulaymaniyah': 'سلیمانیه',
+        'wasit': 'واسط', 'thi qar': 'ذی‌قار', 'halabja': 'حلبچه',
+      },
+    };
+
+    return names[language]?[key] ?? names['ar']?[key] ?? rawName;
+  }
+
   @override
   Widget build(BuildContext context) {
     final cities = marketData?['cities'] as List? ?? [];
+    final latestUpdate = _latestUpdateValue(cities);
 
     return Scaffold(
       appBar: AppBar(
@@ -129,72 +246,54 @@ class _MarketScreenState extends State<MarketScreen> {
         ],
       ),
       body: Directionality(
-        textDirection: ['ar', 'ku', 'fa'].contains(Localizations.localeOf(context).languageCode) ? ui.TextDirection.rtl : ui.TextDirection.ltr,
+        textDirection: ['ar', 'ku', 'fa'].contains(Localizations.localeOf(context).languageCode)
+            ? ui.TextDirection.rtl
+            : ui.TextDirection.ltr,
         child: RefreshIndicator(
           onRefresh: fetchMarket,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
             children: [
-              Container(
-                padding: const EdgeInsets.all(11),
-                decoration: BoxDecoration(
-                  color: darkGreen,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tx(context, 'أسعار السوق العراقي'),
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 21,
-                        fontWeight: FontWeight.bold,
+              if (latestUpdate != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                  margin: const EdgeInsets.only(bottom: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8F3ED),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.access_time, size: 17, color: darkGreen),
+                      const SizedBox(width: 7),
+                      Expanded(
+                        child: Text(
+                          '${tx(context, 'آخر تحديث: ')}${formatDate(context, latestUpdate)}',
+                          style: const TextStyle(
+                            color: darkGreen,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 10),
-                    Text(
-                      tx(context, 'متابعة أسعار بيع الدولار في المدن العراقية'),
-                      style: TextStyle(color: Colors.white70),
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      tx(context, 'السعر لكل 100 دولار أمريكي'),
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 20),
-
               if (isLoading)
                 const Padding(
                   padding: EdgeInsets.all(35),
-                  child: Center(
-                    child: CircularProgressIndicator(),
-                  ),
+                  child: Center(child: CircularProgressIndicator()),
                 ),
-
               if (errorMessage != null)
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(18),
                     child: Column(
                       children: [
-                        const Icon(
-                          Icons.cloud_off,
-                          size: 42,
-                          color: Colors.redAccent,
-                        ),
+                        const Icon(Icons.cloud_off, size: 42, color: Colors.redAccent),
                         const SizedBox(height: 12),
-                        Text(
-                          errorMessage!,
-                          textAlign: TextAlign.center,
-                        ),
+                        Text(errorMessage!, textAlign: TextAlign.center),
                         const SizedBox(height: 12),
                         ElevatedButton.icon(
                           onPressed: fetchMarket,
@@ -205,201 +304,60 @@ class _MarketScreenState extends State<MarketScreen> {
                     ),
                   ),
                 ),
-
               if (!isLoading && errorMessage == null) ...[
-                Text(
-                  '${tx(context, 'أسعار المدن')} (${cities.length})',
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: darkGreen,
-                  ),
-                ),
-                const SizedBox(height: 12),
-
                 if (cities.isEmpty)
                   Card(
                     child: Padding(
-                      padding: EdgeInsets.all(18),
+                      padding: const EdgeInsets.all(18),
                       child: Text(
                         tx(context, 'لا توجد أسعار متاحة حالياً.'),
                         textAlign: TextAlign.center,
                       ),
                     ),
                   ),
-
                 ...cities.map((item) {
-                  if (item is! Map) {
-                    return const SizedBox.shrink();
-                  }
+                  if (item is! Map) return const SizedBox.shrink();
 
                   final city = Map<String, dynamic>.from(item);
-                  final fresh = city['isFresh'] == true;
-                  final name = city['city']?.toString() ?? 'مدينة';
+                  final rawName = city['city']?.toString() ?? '';
+                  final name = _localizedProvinceName(context, rawName);
                   final price = city['price'];
-                  final valueAt = city['valueAt'];
 
                   return Card(
                     color: Colors.white,
-                    margin: const EdgeInsets.only(bottom: 8),
+                    margin: const EdgeInsets.only(bottom: 6),
+                    elevation: 0.5,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(11),
+                    ),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Row(
-                            children: [
-                              const CircleAvatar(
-                                radius: 14,
-                                backgroundColor: Color(0xFFE8F3ED),
-                                child: Icon(
-                                  Icons.location_city,
-                                  color: green,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  name,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15,
-                                  ),
-                                ),
-                              ),
-                              Icon(
-                                fresh
-                                    ? Icons.check_circle
-                                    : Icons.warning_amber,
-                                color: fresh ? green : Colors.orange,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 6),
                           Text(
-                            tx(context, 'سعر البيع لكل 100 دولار'),
-                            style: TextStyle(
-                              color: Colors.black54,
+                            name,
+                            style: const TextStyle(
+                              color: darkGreen,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                          const SizedBox(height: 4),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text(
-                                formatPrice(context, price),
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: darkGreen,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              const Padding(
-                                padding: EdgeInsets.only(bottom: 4),
-                                child: Text(
-                                  'د.ع',
-                                  style: TextStyle(
-                                    color: Colors.black54,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 7),
-                          Row(
-                            children: [
-                              const Icon(
-                                Icons.access_time,
-                                size: 15,
-                                color: Colors.black54,
-                              ),
-                              const SizedBox(width: 5),
-                              Expanded(
-                                child: Text(
-                                  '${tx(context, 'آخر تحديث: ')}${formatDate(context, valueAt)}',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.black54,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          if (!fresh) ...[
-                            const SizedBox(height: 9),
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(9),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFFF3DF),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                city['warning']?.toString() ??
-                                    tx(context, 'السعر قديم أو وقت تحديثه غير متوفر'),
-                                style: const TextStyle(
-                                  color: Color(0xFF9A5B00),
-                                  fontSize: 12,
-                                ),
-                              ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '${formatPrice(context, price)} د.ع',
+                            style: const TextStyle(
+                              color: darkGreen,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
                             ),
-                          ],
+                          ),
                         ],
                       ),
                     ),
                   );
                 }),
-
-                const SizedBox(height: 12),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(15),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(Icons.info_outline, color: gold),
-                            SizedBox(width: 8),
-                            Text(
-                              tx(context, 'مصدر الأسعار'),
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        const Text('IQ Xchange'),
-                        const SizedBox(height: 8),
-                        InkWell(
-                          onTap: openSource,
-                          child: Text(
-                            tx(context, 'زيارة مصدر البيانات'),
-                            style: TextStyle(
-                              color: green,
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          '${tx(context, 'تحديث بيانات المصدر: ')}${formatDate(context, marketData?['updatedAt'])}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Colors.black54,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          tx(context, 'الأسعار إرشادية وقد تختلف عن أسعار الصيرفات الفعلية. الأسعار القديمة موضحة بتنبيه.'),
-                          style: TextStyle(fontSize: 12),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               ],
             ],
           ),
