@@ -34,7 +34,7 @@ class BusinessService {
         'Accept': 'application/json',
         'Authorization': 'Bearer $token',
       },
-    ).timeout(const Duration(seconds: 20));
+    );
 
     if (response.statusCode == 401) {
       throw Exception('انتهت جلسة الدخول، يرجى تسجيل الدخول مجدداً');
