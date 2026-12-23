@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import '../l10n/app_locale.dart';
 import '../services/favorites_service.dart';
 
 class FavoritesScreen extends StatefulWidget {
@@ -230,11 +231,11 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   @override
   Widget build(BuildContext context) {
     return Directionality(
-      textDirection: TextDirection.rtl,
+      textDirection: ['ar', 'ku', 'fa'].contains(Localizations.localeOf(context).languageCode) ? TextDirection.rtl : TextDirection.ltr,
       child: Scaffold(
         backgroundColor: const Color(0xFFF1F7F3),
         appBar: AppBar(
-          title: const Text('المفضلة'),
+          title: Text(tx(context, 'المفضلة')),
           centerTitle: true,
           backgroundColor: darkGreen,
           foregroundColor: Colors.white,
